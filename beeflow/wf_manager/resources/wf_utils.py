@@ -318,10 +318,10 @@ def flatten_metadata_dict(metadata_dict,parent_key='',sep='_',seen_keys=None):
 def clean_dict(metadata):
     """Removes unnecessary information from the metadata depending on
         the scheduler"""
-    excluded_keys,included_keys = [],[]
+    excluded_attrs,included_attrs = [],[]
     scheduler = bc.get('DEFAULT','workload_scheduler').lower()
     if scheduler == 'slurm' and bc.get('slurm','use_commands'):
-        excluded_keys =[
+        excluded_attrs =[
         "GroupId", "MCS_label", "Nice", "Dependency", "Requeue", "Restarts",
         "BatchFlag", "Reboot", "TimeMin", "Deadline", "SuspendTime", "SecsPreSuspend",
         "LastSchedEval", "Scheduler", "ReqNodeList", "ExcNodeList", "ReqTRES",
@@ -331,12 +331,12 @@ def clean_dict(metadata):
         "WorkDir", "duration","AllocNode_Sid","Priority"]
 
     elif scheduler == 'flux':
-        excluded_keys =["exception","uri","annotations","success","bank","project",
+        excluded_attrs =["exception","uri","annotations","success","bank","project",
         "duration","t_depend","t_cleanup","cwd","urgency","dependencies","state",
         "ranks","annotations_user_uri","exception_note","exception_occurred",
         "exception_severity","exception_type","expiration","priority","result"]
     else:
-        included_keys = ["account","accrue_time_number","allocating_node","cluster",
+        included_attrs = ["account","accrue_time_number","allocating_node","cluster",
         "command","eligible_time_number","end_time_number","exit_code_status",
         "exit_code_return_code_number","failed_node","job_id","job_resources",
         "job_state","last_sched_evaluation_number","licenses_allocated",
@@ -347,13 +347,13 @@ def clean_dict(metadata):
         "state_reason","time_limit_number","pid","script_path","status_dir","workflow_id",
         "scheduler","returncode_path","return_code","submit_time","end_time"]
 
-    for k in list(metadata):
+    for attr in list(metadata):
         if scheduler == 'slurm' and not bc.get('slurm','use_commands'):
-            if k not in included_keys or k.startswith(("_","--")):
-                metadata.pop(k,None)
+            if attr not in included_attrs or attr.startswith(("_","--")):
+                metadata.pop(attr,None)
         else:
-            if k in excluded_keys or k.startswith(("_","--")):
-                metadata.pop(k,None)
+            if attr in excluded_attrs or attr.startswith(("_","--")):
+                metadata.pop(attr,None)
 
     match_metadata = helper_clean_dict(metadata,scheduler)
     cleaned_metadata = standardize_time(match_metadata,scheduler)
@@ -362,35 +362,35 @@ def clean_dict(metadata):
 def helper_clean_dict(metadata,scheduler):
     """Ensures the attributes in the config match with what the schedulers return"""
     if scheduler == 'slurm' and not bc.get('slurm','use_commands'):
-        for k in list(metadata):
-            if k.endswith("_number"):
-                new_key = k.removesuffix("_number")
+        for attr in list(metadata):
+            if attr.endswith("_number"):
+                new_key = attr.removesuffix("_number")
                 if new_key == "exit_code_return_code":
                     new_key = "exit_code_number"
-                metadata[new_key] = metadata.pop(k)
+                metadata[new_key] = metadata.pop(attr)
     return metadata
 
 def standardize_time(metadata,scheduler):
     """Standardize the time attributes across the schedulers"""
-    time_attr = set()
+    time_attrs = set()
     if scheduler == 'slurm' and not bc.get('slurm','use_commands'):
-        time_attr = {"end_time","start_time","submit_time","suspend_time","eligible_time",
+        time_attrs = {"end_time","start_time","submit_time","suspend_time","eligible_time",
                 "accrue_time","last_sched_evaluation"}
     elif scheduler == 'slurm' and bc.get('slurm', 'use_commands'):
-        time_attr = {"AccrueTime","EligibleTime","EndTime","SubmitTime","StartTime",
+        time_attrs = {"AccrueTime","EligibleTime","EndTime","SubmitTime","StartTime",
                 "submit_time","end_time"}
     elif scheduler == 'flux':
-        time_attr = {"t_run","t_inactive","t_submit","end_time","submit_time"}
+        time_attrs = {"t_run","t_inactive","t_submit","end_time","submit_time"}
 
-    for k in list(metadata):
-        if k in time_attr:
-            if metadata[k] in (0.0,'Unknown'):
-                metadata[k] = 0
+    for attr in list(metadata):
+        if attr in time_attrs:
+            if metadata[attr] in (0.0,'Unknown'):
+                metadata[attr] = 0
             elif scheduler == 'slurm' and bc.get('slurm', 'use_commands'):
-                if isinstance(metadata[k],float):
-                    metadata[k] = dt.fromtimestamp(metadata[k]).strftime('%Y-%m-%d %H:%M:%S')
+                if isinstance(metadata[attr],float):
+                    metadata[attr] = dt.fromtimestamp(metadata[attr]).strftime('%Y-%m-%d %H:%M:%S')
                 else:
-                    metadata[k] = dt.fromisoformat(metadata[k]).strftime('%Y-%m-%d %H:%M:%S')
+                    metadata[attr] = dt.fromisoformat(metadata[attr]).strftime('%Y-%m-%d %H:%M:%S')
             else:
-                metadata[k] = dt.fromtimestamp(metadata[k]).strftime('%Y-%m-%d %H:%M:%S')
+                metadata[attr] = dt.fromtimestamp(metadata[attr]).strftime('%Y-%m-%d %H:%M:%S')
     return metadata
