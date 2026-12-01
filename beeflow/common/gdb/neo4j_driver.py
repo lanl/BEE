@@ -37,6 +37,10 @@ DEFAULT_USER = "neo4j"
 DEFAULT_PASSWORD = "password"
 MAX_WAIT_SECS = 60
 RETRY_DELAY_SECS = 5
+NEO4J_DEPRECATED_MSG = (
+    "Neo4j support is deprecated. Please use sqlite3 backend "
+    "by setting 'type = sqlite3' in the [graphdb] section of bee.conf"
+)
 
 
 class Neo4jNotRunning(Exception):
@@ -212,15 +216,23 @@ class Neo4jDriver(GraphDatabaseDriver):
 
     def reset_failed_tasks(self, workflow_id):
         """Reset failed tasks (Neo4j backend is deprecated).
-        
+
         :param workflow_id: the workflow ID
         :type workflow_id: str
         :raises NotImplementedError: Neo4j support is deprecated
         """
-        raise NotImplementedError(
-            "Neo4j support is deprecated. Please use sqlite3 backend "
-            "by setting 'type = sqlite3' in the [graphdb] section of bee.conf"
-        )
+        raise NotImplementedError(NEO4J_DEPRECATED_MSG)
+
+    def set_task_hints(self, task_id, hints):
+        """Set the hints of a task (Neo4j backend is deprecated).
+
+        :param task_id: the ID of the task
+        :type task_id: str
+        :param hints: the new task hints
+        :type hints: list of Hint
+        :raises NotImplementedError: Neo4j support is deprecated
+        """
+        raise NotImplementedError(NEO4J_DEPRECATED_MSG)
 
     def finalize_task(self, task):
         """Set task state to 'COMPLETED' and set inputs from source.

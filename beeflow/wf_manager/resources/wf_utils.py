@@ -225,14 +225,19 @@ def setup_workflow(wf_id, wf_name, wf_dir, wf_workdir, no_start, workflow=None, 
         start_workflow.delay(wf_id)
 
 def restore_wf_dir_from_archive(wf_id):
-    """Restore a removed workflow directory from its archive (needed for retry)."""
+    """Restore a removed workflow directory from its archive (needed for retry).
+
+    :raises FileNotFoundError: if neither the workflow directory nor its archive exists
+    """
     wf_dir = get_workflow_dir(wf_id)
     if os.path.exists(wf_dir):
         return
     archive_path = os.path.join(bc.get("DEFAULT", "bee_archive_dir"), f"{wf_id}.tgz")
     if not os.path.exists(archive_path):
-        log.warning(f"No archive found for workflow {wf_id}; cannot restore workflow directory.")
-        return
+        raise FileNotFoundError(
+            f"No archive found at {archive_path}; cannot restore workflow directory "
+            f"for {wf_id}"
+        )
     workflows_dir = get_workflows_dir()
     os.makedirs(workflows_dir, exist_ok=True)
     subprocess.run(["tar", "-xzf", archive_path, "-C", workflows_dir], check=True)
@@ -243,6 +248,8 @@ def retry_failed_workflow(wf_id):
     """Retry a failed workflow."""
     wfi = get_workflow_interface(wf_id)
     state = wfi.get_workflow_state()
+    if state is None:
+        raise ValueError(f"Workflow {wf_id} not found")
 
     # Check if workflow is in a failed state
     # (can be FAILED, Archived/Failed, or Archived/Partial-Fail)
@@ -254,7 +261,7 @@ def retry_failed_workflow(wf_id):
         )
 
     restore_wf_dir_from_archive(wf_id)
-    wfi.reset_failed_workflow(wf_id)
+    wfi.reset_failed_workflow()
     update_wf_status(wf_id, "Starting")
     log.info("Reset failed workflow tasks.")
     start_workflow.delay(wf_id)

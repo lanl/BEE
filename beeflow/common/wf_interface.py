@@ -5,9 +5,14 @@ Delegates its work to a GraphDatabaseInterface instance.
 
 import re
 from beeflow.common import log as bee_logging
+from beeflow.common.db.gdb_db import failed_task_states
 from beeflow.common.gdb.neo4j_driver import Neo4jDriver
 
 log = bee_logging.setup(__name__)
+
+CHECKPOINT_HINT = "beeflow:CheckpointRequirement"
+# Hint param recording a checkpointed task's num_tries before its first restart
+INITIAL_NUM_TRIES_KEY = "bee_initial_num_tries__"
 
 
 class WorkflowInterface:
@@ -73,11 +78,26 @@ class WorkflowInterface:
         self._workflow_id = workflow_id
         self._gdb_driver.set_workflow_state(self._workflow_id, 'SUBMITTED')
 
-    def reset_failed_workflow(self, _wf_id):
-        """Reset the execution state and ID of a BEE workflow."""
+    def reset_failed_workflow(self):
+        """Reset all failed tasks of a BEE workflow to 'WAITING' so it can be retried.
+
+        Checkpointed tasks get their original number of restart attempts back.
+        """
+        for task in self._gdb_driver.get_workflow_tasks(self._workflow_id):
+            if task.state in failed_task_states:
+                self._restore_checkpoint_num_tries(task)
         self._gdb_driver.reset_failed_tasks(self._workflow_id)
-        #self._workflow_id = workflow_id
-        self._gdb_driver.set_workflow_state(self._workflow_id, 'RESTARTED')
+
+    def _restore_checkpoint_num_tries(self, task):
+        """Restore num_tries of a checkpointed task to its value before any restarts.
+
+        The checkpoint file is kept so that the task resumes from its last checkpoint.
+        """
+        for hint in task.hints:
+            if hint.class_ == CHECKPOINT_HINT and INITIAL_NUM_TRIES_KEY in hint.params:
+                hint.params["num_tries"] = hint.params[INITIAL_NUM_TRIES_KEY]
+                self._gdb_driver.set_task_hints(task.id, task.hints)
+                return
 
     def add_task(self, task):
         """Add a new task to a BEE workflow.
@@ -111,11 +131,13 @@ class WorkflowInterface:
         :rtype: Task or None
         """
         for hint in task.hints:
-            if hint.class_ == "beeflow:CheckpointRequirement":
+            if hint.class_ == CHECKPOINT_HINT:
                 num_tries = hint.params.get("num_tries")
                 if num_tries is None or num_tries > 0:
                     # None = unlimited restarts, don't decrement
                     if num_tries is not None:
+                        # Remember the original count so a workflow retry can restore it
+                        hint.params.setdefault(INITIAL_NUM_TRIES_KEY, num_tries)
                         hint.params["num_tries"] -= 1
                     hint.params["bee_checkpoint_file__"] = checkpoint_file
                     break

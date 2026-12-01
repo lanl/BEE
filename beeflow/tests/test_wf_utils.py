@@ -145,9 +145,24 @@ def test_restore_wf_dir_noop_when_dir_exists(mocker, bee_paths):
 
 @pytest.mark.usefixtures("bee_paths")
 def test_restore_wf_dir_no_archive(mocker):
-    """Warn if no archive."""
+    """Raise if neither the workflow dir nor its archive exists."""
     mock_run = mocker.patch("beeflow.wf_manager.resources.wf_utils.subprocess.run")
-    mock_warn = mocker.patch("logging.Logger.warning")
-    wf_utils.restore_wf_dir_from_archive("wf")
+    with pytest.raises(FileNotFoundError, match="No archive found"):
+        wf_utils.restore_wf_dir_from_archive("wf")
     mock_run.assert_not_called()
-    mock_warn.assert_called_once()
+
+
+@pytest.mark.parametrize("state, match", [
+    (None, "not found"),
+    ("Running", "cannot be retried from state Running"),
+    ("Archived/Cancelled", "cannot be retried from state Archived/Cancelled"),
+])
+def test_retry_failed_workflow_rejects_state(mocker, state, match):
+    """Unknown and non-failed workflows are not retried."""
+    mock_wfi = mocker.patch("beeflow.wf_manager.resources.wf_utils.get_workflow_interface")
+    mock_wfi.return_value.get_workflow_state.return_value = state
+    mock_start = mocker.patch("beeflow.wf_manager.resources.wf_utils.start_workflow")
+    with pytest.raises(ValueError, match=match):
+        wf_utils.retry_failed_workflow("wf")
+    mock_wfi.return_value.reset_failed_workflow.assert_not_called()
+    mock_start.delay.assert_not_called()

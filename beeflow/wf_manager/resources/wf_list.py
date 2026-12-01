@@ -90,7 +90,7 @@ class WFList(Resource):
                 SubmitWorkflowResponse(
                     msg="Invalid request data", status="error", wf_id=None
                 ).model_dump(),
-                400
+                400,
             )
 
         wf_id = data.workflow.id
@@ -110,7 +110,7 @@ class WFList(Resource):
             SubmitWorkflowResponse(
                 msg="Workflow uploaded", status="ok", wf_id=wf_id
             ).model_dump(),
-            201
+            201,
         )
 
     def patch(self):
@@ -137,11 +137,20 @@ class WFList(Resource):
                 200
             )
         except ValueError as e:
-            log.error(f"Cannot retry workflow that isn't FAILED: {e}")
+            log.error(f"Cannot retry workflow: {e}")
             return (
                 RetryWorkflowResponse(
                     msg=f"Cannot retry workflow: {e}",
                     status="error"
                 ).model_dump(),
                 409
+            )
+        except (FileNotFoundError, NotImplementedError, subprocess.CalledProcessError) as e:
+            log.error(f"Failed to retry workflow {wf_id}: {e}")
+            return (
+                RetryWorkflowResponse(
+                    msg=f"Failed to retry workflow: {e}",
+                    status="error"
+                ).model_dump(),
+                500
             )

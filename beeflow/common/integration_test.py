@@ -312,7 +312,7 @@ def workflow_partial_fail(outer_workdir):
 @TEST_RUNNER.add()
 def workflow_retry(outer_workdir):
     """Test retrying a failed workflow.
-    
+
     This test uses the partial-fail workflow which fails due to a missing
     input file. We verify it fails, then create the missing file and retry,
     verifying that the workflow completes successfully.

@@ -262,15 +262,26 @@ class SQL_GDB:
         bdb.run(self.db_file, set_task_state_query, {'task_id': task_id, 'state': state})
 
     def reset_failed_tasks(self, workflow_id: str):
-        """Reset failed tasks."""
+        """Set the state of all failed tasks in a workflow to 'WAITING'."""
         placeholders = ", ".join("?" for _ in failed_task_states)
         query = f"""
             UPDATE task
             SET state = 'WAITING'
-            WHERE workflow_id = :workflow_id
+            WHERE workflow_id = ?
               AND state IN ({placeholders});
         """
         bdb.run(self.db_file, query, [workflow_id, *failed_task_states])
+
+    def set_task_hints(self, task_id: str, hints: list):
+        """Set the hints of a task in the db.
+
+        :param task_id: the id of the task to set hints for
+        :type task_id: str
+        :param hints: the new task hints
+        :type hints: list of Hint
+        """
+        hints_json = json.dumps([h.model_dump() for h in hints])
+        bdb.run(self.db_file, 'UPDATE task SET hints=? WHERE id=?', [hints_json, task_id])
 
     def add_dependencies(self, task: Task, old_task: Task=None, restarted_task=False):
         """Add dependencies for a task based on its inputs and outputs."""

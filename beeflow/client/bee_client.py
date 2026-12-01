@@ -457,15 +457,15 @@ def submit(  # pylint:disable=R0915
         ..., help="the workflow name"
     ),
     wf_path: pathlib.Path = typer.Argument(
-        None, help="path to the workflow .tgz or dir"
+        ..., help="path to the workflow .tgz or dir"
     ),
     main_cwl: str = typer.Argument(
-        None,
+        ...,
         help="filename of main CWL (if using CWL tarball), "
         + "path of main CWL (if using CWL directory)",
     ),
     yaml_file: str = typer.Argument(
-        None,
+        ...,
         help="filename of yaml file (if using CWL tarball), "
         + "path of yaml file (if using CWL directory)",
     ),
@@ -477,7 +477,7 @@ def submit(  # pylint:disable=R0915
         False, "--no-start", "-n", help="do not start the workflow"
     ),
 ):
-    """Submit a new workflow or resubmit a failed workflow."""
+    """Submit a new workflow."""
 
     def is_parent(parent, path):
         """Return true if the path is a child of the other path."""
@@ -876,25 +876,18 @@ def cancel(
 @app.command()
 def retry(wf_id: str = typer.Argument(..., callback=match_short_id)):
     """Retry a failed workflow."""
-    long_wf_id = wf_id
     try:
-        conn = _wfm_conn()
-        resp = conn.patch(
-            _url(), json=RetryWorkflowRequest(wf_id=long_wf_id).model_dump(), timeout=60
-        )
-    except requests.exceptions.ConnectionError:
-        error_exit("Could not reach WF Manager.")
-    if resp.status_code != requests.codes.okay:  # pylint: disable=no-member
-        error_exit("WF Manager could not retry workflow.")
-    logging.info(f"Retry workflow: {resp.text}")
+        retry_workflow(wf_id)
+    except ClientError as error:
+        error_exit(str(error))
+    typer.secho(f"Workflow {_short_id(wf_id)} retried!", fg=typer.colors.GREEN)
 
 
 def retry_workflow(wf_id):
-    """Retry a failed workflow (helper for testing).
-    
-    This is a programmatic interface to the retry functionality,
-    used primarily by integration tests.
-    
+    """Retry a failed workflow.
+
+    Programmatic interface to the retry command, also used by the integration tests.
+
     :param wf_id: the workflow ID
     :type wf_id: str
     :returns: the workflow ID
@@ -910,6 +903,7 @@ def retry_workflow(wf_id):
         raise ClientError("Could not reach WF Manager.") from error
     if resp.status_code != requests.codes.okay:  # pylint: disable=no-member
         raise ClientError(f"WF Manager could not retry workflow: {resp.text}")
+    logging.info(f"Retry workflow: {resp.text}")
     return wf_id
 
 
