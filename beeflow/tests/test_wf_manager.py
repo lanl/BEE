@@ -114,6 +114,67 @@ def test_submit_workflow(client, mocker, teardown_workflow, temp_db):
     assert resp.json['msg'] == 'Workflow uploaded'
 
 
+def test_retry_workflow(client, mocker, teardown_workflow, temp_db):
+    """Tests retrying a failed workflow."""
+    retry = mocker.patch('beeflow.wf_manager.resources.wf_utils.retry_failed_workflow')
+
+    resp = client().patch("/bee_wfm/v1/jobs/", json={"wf_id": WF_ID})
+
+    assert resp.status_code == 200
+    assert resp.json == {"msg": "Workflow retried successfully", "status": "ok"}
+    retry.assert_called_once_with(WF_ID)
+
+
+def test_retry_archived_failed_workflow(client, mocker, teardown_workflow, temp_db):
+    """Tests that an Archived/Failed workflow is reset and restarted."""
+    mock_wfi = mocker.patch(
+        'beeflow.wf_manager.resources.wf_utils.get_workflow_interface'
+    )
+    mock_wfi.return_value.get_workflow_state.return_value = 'Archived/Failed'
+    mocker.patch('beeflow.wf_manager.resources.wf_utils.restore_wf_dir_from_archive')
+    mocker.patch('beeflow.wf_manager.resources.wf_utils.update_wf_status')
+    start_workflow = mocker.patch(
+        'beeflow.wf_manager.resources.wf_utils.start_workflow'
+    )
+
+    resp = client().patch("/bee_wfm/v1/jobs/", json={"wf_id": WF_ID})
+
+    assert resp.status_code == 200
+    mock_wfi.return_value.reset_failed_workflow.assert_called_once_with()
+    start_workflow.delay.assert_called_once_with(WF_ID)
+
+
+def test_retry_non_failed_workflow(client, mocker, teardown_workflow, temp_db):
+    """Test that retrying a non-failed workflow returns an error."""
+    mock_wfi = mocker.patch(
+        'beeflow.wf_manager.resources.wf_utils.get_workflow_interface'
+    )
+    mock_wfi.return_value.get_workflow_state.return_value = 'Running'
+
+    resp = client().patch("/bee_wfm/v1/jobs/", json={"wf_id": WF_ID})
+
+    assert resp.status_code == 409
+    assert resp.json == {
+        "msg": f"Cannot retry workflow: Workflow {WF_ID} cannot be retried from state Running",
+        "status": "error",
+    }
+
+
+@pytest.mark.parametrize("error", [
+    FileNotFoundError("No archive found"),
+    NotImplementedError("Neo4j support is deprecated"),
+])
+def test_retry_workflow_failure(client, mocker, teardown_workflow, temp_db, error):
+    """Test that retry failures return an error message instead of crashing."""
+    mocker.patch('beeflow.wf_manager.resources.wf_utils.retry_failed_workflow',
+                 side_effect=error)
+
+    resp = client().patch("/bee_wfm/v1/jobs/", json={"wf_id": WF_ID})
+
+    assert resp.status_code == 500
+    assert resp.json == {"msg": f"Failed to retry workflow: {error}", "status": "error"}
+
+
 class MockDBWorkflowHandle:
     """Mock DB workflow handle."""
 
