@@ -27,5 +27,25 @@ likely not work on a local machine.
 The integration tests are written as a Python script `integration_test.py`.
 This test can be run locally:  
 > Make sure charliecloud is installed or loaded `module load charliecloud`  
-> Start BEE `beeflow core start`  
-> Launch the script `./ci/integration_test.py`
+> The CI scripts use an isolated config and workdir under
+> `$HOME/.beeflow_integration` so your real `bee.conf` and `~/.beeflow` are
+> never modified  
+> If your BEE instance is running, it will be stopped (running workflows are
+> paused) so it does not interfere with the tests  
+> Launch the script `./ci/integration_test.sh`  
+
+```sh
+./ci/integration_test.sh
+```
+
+`ci/env.sh` sets `BEE_CONFIG=$HOME/.beeflow_integration/bee.conf` and
+`BEE_WORKDIR=$HOME/.beeflow_integration/workdir` and `bee_config.sh` generates
+the integration `bee.conf` from scratch. Your real
+`~/.config/beeflow/bee.conf` and `~/.beeflow` are left untouched.
+
+Afterwards, restart your own BEE instance with `beeflow core start` and resume
+any paused workflows. To clean up the integration state:
+
+```sh
+rm -rf $HOME/.beeflow_integration
+```

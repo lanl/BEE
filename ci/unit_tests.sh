@@ -1,6 +1,10 @@
 #!/bin/sh
 
-. ./venv/bin/activate
+. venv/bin/activate
+. ./ci/env.sh
+if [ ! -f "$BEE_CONFIG" ] && [ -n "$BEE_WORKER" ]; then
+    ./ci/bee_config.sh
+fi
 
 # Needed to run slurmrestd in CI
 export SLURMRESTD_SECURITY=disable_user_check

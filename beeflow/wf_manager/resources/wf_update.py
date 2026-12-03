@@ -13,7 +13,7 @@ from beeflow.wf_manager.models import TaskStateUpdateRequest, TaskStateUpdateRes
 from beeflow.wf_manager.resources import wf_utils
 from beeflow.common import log as bee_logging
 
-from beeflow.common.config_driver import BeeConfig as bc
+from beeflow.common.config_driver import BeeConfig as bc, USERCONFIG_FILE
 
 log = bee_logging.setup(__name__)
 db_path = wf_utils.get_db_path()
@@ -32,8 +32,7 @@ def archive_workflow(wf_id, final_state=None):
         return
     # Archive Config
     workflow_dir = wf_utils.get_workflow_dir(wf_id)
-    shutil.copyfile(os.path.expanduser("~") + '/.config/beeflow/bee.conf',
-                    workflow_dir + '/' + 'bee.conf')
+    shutil.copyfile(USERCONFIG_FILE, workflow_dir + '/' + 'bee.conf')
     # Archive Completed DAG
     if bc.get('graphdb', 'type').lower() == 'neo4j':
         graphmls_dir = workflow_dir + "/graphmls"

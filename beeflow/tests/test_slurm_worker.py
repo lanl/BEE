@@ -15,6 +15,7 @@ import os
 import pytest
 
 import beeflow.common.worker.utils as worker_utils
+from beeflow.common.config_driver import BeeConfig as bc
 from beeflow.common.worker_interface import WorkerInterface
 from beeflow.common.worker.worker import WorkerError
 from beeflow.common.worker.slurm_worker import SlurmWorker, SlurmCLIWorker
@@ -49,6 +50,13 @@ def wait_state(worker_iface, job_id, state):
     return last_state
 
 
+def job_defaults():
+    """Job defaults from the config, like the task manager passes to the worker."""
+    return {key: bc.get('job', key) for key in (
+        'default_account', 'default_time_limit', 'default_partition',
+        'default_qos', 'default_reservation')}
+
+
 @pytest.fixture(params=[True, False], ids=['slurm-commands', 'slurmrestd'])
 def slurm_worker(request):
     """Slurm worker fixture."""
@@ -62,7 +70,8 @@ def slurm_worker(request):
     worker_iface = WorkerInterface(worker=SlurmWorker, container_runtime='Charliecloud',
                                    slurm_socket=slurm_socket, bee_workdir=bee_workdir,
                                    openapi_version=openapi_version,
-                                   use_commands=request.param)
+                                   use_commands=request.param,
+                                   **job_defaults())
     yield worker_iface
     time.sleep(1)
     proc.kill()
@@ -79,7 +88,8 @@ def slurmrestd_worker_no_daemon():
     yield WorkerInterface(worker=SlurmWorker, container_runtime='Charliecloud',
                           slurm_socket=slurm_socket, bee_workdir=bee_workdir,
                           openapi_version=openapi_version,
-                          use_commands=False)
+                          use_commands=False,
+                          **job_defaults())
     shutil.rmtree(bee_workdir)
 
 

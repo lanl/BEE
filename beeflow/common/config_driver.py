@@ -599,7 +599,7 @@ class AlterConfig:
             with open(self.fname, encoding='utf-8') as fp:
                 config.read_file(fp)
                 self.config = config_utils.filter_and_validate(config,
-                self.validator,USERCONFIG_FILE)
+                self.validator, self.fname)
         except FileNotFoundError:
             for section_change in self.changes:
                 for option_change in self.changes[section_change]:

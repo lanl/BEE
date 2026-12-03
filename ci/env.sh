@@ -20,15 +20,18 @@ export MUNGE_LOG=/tmp/munge.log
 export MUNGE_PID=/tmp/munge.pid
 mkdir -p /tmp/munge
 export MUNGE_KEY=/tmp/munge/munge.key
-export BEE_WORKDIR=$HOME/.beeflow
 export NEO4J_CONTAINER=$HOME/img/neo4j.tar.gz
 export REDIS_CONTAINER=$HOME/img/redis.tar.gz
-mkdir -p $BEE_WORKDIR
 export SLURM_CONF=~/slurm.conf
 export CGROUP_CONF=~/cgroup.conf
 # Flux variables
 export FLUX_CORE_VERSION=0.51.0
 export FLUX_SECURITY_VERSION=0.9.0
-export BEE_CONFIG=$HOME/.config/beeflow/bee.conf
+# Separate config dir and workdir so CI never overwrites the user's
+# real bee.conf or bee_workdir
+export BEE_INTEGRATION_DIR=$HOME/.beeflow_integration
+export BEE_WORKDIR=$BEE_INTEGRATION_DIR/workdir
+mkdir -p $BEE_WORKDIR
+export BEE_CONFIG=$BEE_INTEGRATION_DIR/bee.conf
 export OPENAPI_VERSION=v0.0.37
 export CHARLIECLOUD_VERSION=0.44

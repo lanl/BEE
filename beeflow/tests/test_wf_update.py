@@ -16,7 +16,11 @@ def test_archive_workflow(tmpdir, mocker, test_function, expected_state):
     """Regression test archive_workflow."""
     workdir = str(tmpdir / "workdir")
     mocker.patch("beeflow.wf_manager.resources.wf_utils.get_wf_status", return_value="Running")
-    mocker.patch("os.path.expanduser", return_value=str(tmpdir))
+    config_file = tmpdir / "bee.conf"
+    config_file.write_text("# dummy config\n", encoding="utf-8")
+    mocker.patch(
+        "beeflow.wf_manager.resources.wf_update.USERCONFIG_FILE", str(config_file)
+    )
     mocker.patch(
         "beeflow.wf_manager.resources.wf_utils.get_workflow_dir", return_value=workdir
     )
@@ -40,11 +44,8 @@ def test_archive_workflow(tmpdir, mocker, test_function, expected_state):
     mock_log = mocker.patch("logging.Logger.info")
     with tmpdir.as_cwd():
         # set up dummy folders for archiving process
-        os.makedirs(".config/beeflow")
         os.makedirs("workdir")
         os.makedirs("bee_archive_dir/workflows")
-        with open(".config/beeflow/bee.conf", "w", encoding="utf-8"):
-            pass
         test_function("wf_id_test")
         assert os.path.exists("bee_archive_dir/wf_id_test.tgz")
         mock_export_dag.assert_called_once_with(
