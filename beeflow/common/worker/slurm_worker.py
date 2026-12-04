@@ -19,7 +19,6 @@ from beeflow.common import log as bee_logging
 import beeflow.common.worker.utils as worker_utils
 from beeflow.common.worker.worker import (Worker, WorkerError)
 from beeflow.common import validation
-from beeflow.common.worker.utils import get_state_sacct,parse_key_val,calc_runtime
 
 log = bee_logging.setup(__name__)
 
@@ -264,7 +263,7 @@ class SlurmrestdWorker(BaseSlurmWorker):
                     job_state = data['jobs'][0]['job_state'][0]
                     job_info = deepcopy(data['jobs'][0])
 
-                    runtime = calc_runtime(job_state,job_info)
+                    runtime = worker_utils.calc_runtime(job_state,job_info)
                     job_info['runtime'] = runtime
 
                 except (KeyError, IndexError) as exc:
@@ -308,12 +307,12 @@ class SlurmCLIWorker(BaseSlurmWorker):
                                  text=True, check=True, stdout=subprocess.PIPE)
         except subprocess.CalledProcessError:
             # If show job cannot find job get state using sacct (not same info)
-            job_state = get_state_sacct(job_id)
+            job_state = worker_utils.get_state_sacct(job_id)
             job_info = {}
         else:
             # Output is in a space-separated list of 'key=value' pairs
             pairs = res.stdout.split()
-            key_vals = dict(parse_key_val(pair) for pair in pairs)
+            key_vals = dict(worker_utils.parse_key_val(pair) for pair in pairs)
             job_state = key_vals['JobState']
 
             job_info = deepcopy(key_vals)

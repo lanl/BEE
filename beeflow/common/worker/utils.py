@@ -36,7 +36,7 @@ def get_state_sacct(job_id):
 def write_submit_failure(stderr_path, message):
     """Record a job submission failure to the task's stderr file.
 
-    Slurm only creates the task's .err file once a job starts running, so on a
+    Slurm and Flux only create the task's .err file once a job starts running, so on a
     submit failure there is otherwise no record in the workflow directory of
     what went wrong. This writes the failure reason to the same path the task's
     stderr would have used, where the user would naturally look for it.
@@ -46,7 +46,7 @@ def write_submit_failure(stderr_path, message):
     """
     try:
         with open(stderr_path, 'a', encoding='utf-8') as err_file:
-            err_file.write(f'Slurm job submission failed:\n{message}\n')
+            err_file.write(f'Job submission failed:\n{message}\n')
     except OSError as exc:
         log.warning(f'Could not record submit failure to {stderr_path}: {exc}')
 
