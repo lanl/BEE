@@ -253,7 +253,7 @@ def retry_failed_workflow(wf_id):
 
     # Check if workflow is in a failed state
     # (can be FAILED, Archived/Failed, or Archived/Partial-Fail)
-    archived_failed = state.startswith("Archived/") and "Fail" in state
+    archived_failed = state.startswith("Archived/") and ("Fail" in state or "Cancelled" in state)
 
     if not (state == "FAILED" or archived_failed):
         raise ValueError(
