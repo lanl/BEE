@@ -112,7 +112,7 @@ class SimpleWorker(Worker):
             job_info['return_code'] = return_code
             if return_code == 0:
                 end_time = time.time()
-                job_info['end_time'] = end_time
+                job_info['end_time'] = os.path.getmtime(paths['returncode'])
                 job_info['runtime'] = calc_runtime('COMPLETED', {}, submit_time,end_time) #pylint: disable=E0606
                 return 'COMPLETED', job_info
             return 'FAILED', job_info
