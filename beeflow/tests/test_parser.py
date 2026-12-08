@@ -511,9 +511,9 @@ def test_validate_workload_requirement_invalid(requirements, error_msg):
     "requirements, exp_reqs",
     [
         (
-            # Valid baremetal mode
-            [OrderedDict([("mode", "baremetal"), ("class", "beeflow:WorkloadRequirement")])],
-            [Hint(class_="beeflow:WorkloadRequirement", params={"mode": "baremetal"})],
+            # Valid simple mode
+            [OrderedDict([("mode", "simple"), ("class", "beeflow:WorkloadRequirement")])],
+            [Hint(class_="beeflow:WorkloadRequirement", params={"mode": "simple"})],
         ),
         (
             # Valid scheduler mode with scheduler specified
@@ -534,9 +534,9 @@ def test_validate_workload_requirement_invalid(requirements, error_msg):
             ],
         ),
         (
-            # Valid baremetal mode (case insensitive)
-            [OrderedDict([("mode", "BAREMETAL"), ("class", "beeflow:WorkloadRequirement")])],
-            [Hint(class_="beeflow:WorkloadRequirement", params={"mode": "BAREMETAL"})],
+            # Valid simple mode (case insensitive)
+            [OrderedDict([("mode", "SIMPLE"), ("class", "beeflow:WorkloadRequirement")])],
+            [Hint(class_="beeflow:WorkloadRequirement", params={"mode": "SIMPLE"})],
         ),
     ],
 )

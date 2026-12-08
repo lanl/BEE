@@ -1,17 +1,17 @@
 """
-write_script_baremetal.py
+write_script_simple.py
 
 CWL generator to provide a specification to run a BEE workflow:
 
 Purpose of the Workflow:
      Test the Slurm Requirement to accept a batch script written
-     during the workflow and run it by subsequent task. The first step is run 
-     on the front-end, thus "baremetal".
+     during the workflow and run it by subsequent task. The first step is run
+     on the front-end, thus "simple".
 
-This generator creates directory, write-baremetal, containing:
+This generator creates directory, write-simple, containing:
 
-     write-baremetal.cwl
-     write-baremetal.yml
+     write-simple.cwl
+     write-simple.yml
      batch.sh - contains the commands defined by RUN_SH
 
 The workflow specification has two tasks, creating jobs:
@@ -19,9 +19,9 @@ The workflow specification has two tasks, creating jobs:
     sbatch: runs write-batch.sh
 
 Commands to create and run the workflow (assumes beeflow is running):
-    python write_script_baremetal.py
-    cd write-baremetal
-    beeflow submit <wf-name> ./ ./write-baremetal.cwl ./write-baremetal.yml .
+    python write_script_simple.py
+    cd write-simple
+    beeflow submit <wf-name> ./ ./write-simple.cwl ./write-simple.yml .
 
 """
 
@@ -55,7 +55,7 @@ def main():
                inputs=[Input('input_file', 'File', "batch.sh", position=1)],
                outputs=[Output('write_stdout', 'stdout', source='write/write_stdout'),
                         Output('write_stderr', 'stderr', source='write/write_stderr')],
-               hints=[Workload(mode="baremetal")])
+               hints=[Workload(mode="simple")])
 
     # Inputs are required for CWL dependency and base command not present since optional
     sbatch = Task(name="sbatch",
@@ -68,12 +68,12 @@ def main():
                     Slurm(sbatch="batch_script.sh")])
 
 
-    workflow = Workflow("write-baremetal", [write, sbatch])
-    #workflow = Workflow("write-baremetal", [write])
-    workflow.dump_wf("write-baremetal")
-    workflow.dump_yaml("write-baremetal")
+    workflow = Workflow("write-simple", [write, sbatch])
+    #workflow = Workflow("write-simple", [write])
+    workflow.dump_wf("write-simple")
+    workflow.dump_yaml("write-simple")
 
-    with open("write-baremetal/batch.sh", "w") as f:
+    with open("write-simple/batch.sh", "w") as f:
          f.write(RUN_SH)
 
 if __name__ == "__main__":

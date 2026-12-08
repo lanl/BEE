@@ -17,4 +17,4 @@ outputs:
     type: stderr
 hints:
   beeflow:WorkloadRequirement:
-    mode: baremetal
+    mode: simple
