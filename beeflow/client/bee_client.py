@@ -83,6 +83,11 @@ def db_path():
     bee_workdir = config_driver.BeeConfig.get("DEFAULT", "bee_workdir")
     return os.path.join(bee_workdir, "client.db")
 
+def archive_path():
+    """Return the archive directory path."""
+    archive_dir = config_driver.BeeConfig.get("DEFAULT","bee_archive_dir")
+    return archive_dir
+
 
 def setup_hostname(start_hn):
     """Set up front end name when beeflow core start is returned."""
@@ -779,24 +784,30 @@ def query(wf_id: Optional[str] = typer.Argument(None, callback=match_short_id)):
     else:
         section= 'slurm attributes'
 
+
     attrs = config_driver.BeeConfig.get(section, 'attributes')
     logging.info(attrs)
     if isinstance(attrs,str):
         attrs = [attr.strip() for attr in attrs.split(',') if attr.strip()]
 
     attr_data=[]
+    visible_attrs = []
     for _task_id, task_name, task_state,metadata in tasks_status:
         if wf_status == 'No Start':
             typer.echo(f'{task_name}')
             continue
 
+        task_attrs = ['pid','runtime'] if metadata.get('scheduler') else attrs
+        for attr in task_attrs:
+            if metadata.get(attr) is not None and attr not in visible_attrs:
+                visible_attrs.append(attr)
+
         output_fields=[task_name,task_state]
-        for attr in attrs:
-            value = metadata.get(attr)
-            if value is not None:
-                output_fields.append(str(value))
+        for attr in visible_attrs:
+            value = metadata.get(attr) if attr in task_attrs else None
+            output_fields.append("" if value is None else str(value))
         attr_data.append(output_fields)
-    headers = ['task_name','task_state'] + attrs
+    headers = ['task_name','task_state'] + visible_attrs
     if attr_data:
         typer.echo(tabulate(attr_data,headers=headers,tablefmt="fancy grid"))
     logging.info('Query workflow:  {resp.text}')
@@ -898,12 +909,16 @@ def copy(wf_id: str = typer.Argument(..., callback=match_short_id)):
 @app.command()
 def reexecute(
     wf_name: str = typer.Argument(..., help="The workflow name"),
-    wf_path: pathlib.Path = typer.Argument(..., help="Path to the workflow archive"),
+    wf_id: str = typer.Argument(..., help="The workflow id", callback=match_short_id),
     workdir: pathlib.Path = typer.Argument(
         ..., help="working directory for workflow containing input + output files"
     ),
+    no_start: bool = typer.Option(False, "--no-start", "-n", help="do not start workflow"),
 ):
     """Reexecute an archived workflow."""
+    archive_dir = archive_path()
+    wf_path = os.path.join(archive_dir, f"{wf_id}.tgz")
+
     if not os.path.exists(wf_path):
         error_exit(f"Workflow tarball {wf_path} cannot be found")
 
@@ -913,7 +928,7 @@ def reexecute(
     if not os.path.exists(workdir):
         error_exit(f'Workflow working directory "{workdir}" doesn\'t exist')
     cwl_path = pathlib.Path(tempfile.mkdtemp())
-    archive_id = str(wf_path.stem)
+    archive_id = wf_id
     with tarfile.open(wf_path) as archive:
         archive_cmd = yaml.load(
             archive.extractfile(
@@ -935,7 +950,7 @@ def reexecute(
         yaml_file = cwl_path / pathlib.Path(archive_cmd["yaml"]).name
 
         return submit(
-            wf_name, pathlib.Path(cwl_path), main_cwl, yaml_file, pathlib.Path(workdir)
+            wf_name, pathlib.Path(cwl_path), main_cwl, yaml_file, pathlib.Path(workdir), no_start
         )
 
 

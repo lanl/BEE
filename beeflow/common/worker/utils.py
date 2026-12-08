@@ -33,6 +33,24 @@ def get_state_sacct(job_id):
         raise WorkerError(f'sacct query failed for job {job_id}') from exc
 
 
+def write_submit_failure(stderr_path, message):
+    """Record a job submission failure to the task's stderr file.
+
+    Slurm only creates the task's .err file once a job starts running, so on a
+    submit failure there is otherwise no record in the workflow directory of
+    what went wrong. This writes the failure reason to the same path the task's
+    stderr would have used, where the user would naturally look for it.
+
+    Best-effort: a failure to write here must not mask the original submit
+    error, so any OSError is logged rather than raised.
+    """
+    try:
+        with open(stderr_path, 'a', encoding='utf-8') as err_file:
+            err_file.write(f'Slurm job submission failed:\n{message}\n')
+    except OSError as exc:
+        log.warning(f'Could not record submit failure to {stderr_path}: {exc}')
+
+
 def parse_key_val(pair):
     """Parse the key-value pair separated by '='."""
     i = pair.find('=')
@@ -56,16 +74,20 @@ def get_slurmrestd_version():
 
 def format_runtime(runtime):
     """Format the runtime in a human-readable way."""
+    runtime = int(runtime)
     minutes, seconds = divmod(runtime, 60)
     hours, minutes = divmod(minutes, 60)
     return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
-def calc_runtime(job_state,job_info):
+def calc_runtime(job_state,job_info,start_time = None, end_time = None):
     """Calculate the runtime of a task when using slurmrestd."""
-    start_time = job_info['start_time']['number']
-    log.info(f"Start time: {start_time}")
-    end_time = job_info['end_time']['number']
-    log.info(f"End time: {end_time}")
+    log.info(f"Start time should NOT be none: {start_time}")
+    log.info(f"End time should be NONE the first time: {end_time}")
+    if start_time is None and job_info:
+        start_time = job_info['start_time']['number']
+
+    if end_time is None and job_info:
+        end_time = job_info['end_time']['number']
 
     cur_time = dt.now()
     cur_unix_time = int(cur_time.timestamp())
