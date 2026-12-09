@@ -103,6 +103,22 @@ class SQLDriver(GraphDatabaseDriver):
         self.db.set_task_state(new_task.id, 'WAITING')
         self.db.add_dependencies(new_task, old_task=old_task, restarted_task=True)
 
+    def reset_failed_tasks(self, workflow_id):
+        """Set the state of all failed tasks in a workflow to 'WAITING'.
+
+        Used when retrying a failed workflow.
+        """
+        self.db.reset_failed_tasks(workflow_id)
+
+    def set_task_hints(self, task_id, hints):
+        """Set the hints of a task.
+
+        :param task_id: the ID of the task
+        :type task_id: str
+        :param hints: the new task hints
+        :type hints: list of Hint
+        """
+        self.db.set_task_hints(task_id, hints)
 
     def finalize_task(self, task):
         """Set task state to 'COMPLETED' and set inputs from source.
@@ -139,6 +155,12 @@ class SQLDriver(GraphDatabaseDriver):
         """
         return self.db.get_workflow(workflow_id)
 
+    def get_workflow_workdir(self, workflow_id):
+        """Return the workdir for the specified workflow.
+
+        :rtype: str
+        """
+        return self.db.get_workflow_workdir(workflow_id)
 
     def get_workflow_state(self, workflow_id):
         """Return the current state of the workflow.
