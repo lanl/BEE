@@ -24,4 +24,4 @@ outputs:
       glob: $(inputs.tarball_fname)
 hints:
   beeflow:WorkloadRequirement:
-    mode: baremetal
+    mode: simple

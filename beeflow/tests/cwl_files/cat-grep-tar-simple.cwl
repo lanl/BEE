@@ -37,7 +37,7 @@ steps:
     out: [contents, cat_stderr]
     hints:
       beeflow:WorkloadRequirement:
-        mode: baremetal
+        mode: simple
   grep0:
     run:
       class: CommandLineTool
@@ -61,7 +61,7 @@ steps:
     out: [occur]
     hints:
       beeflow:WorkloadRequirement:
-        mode: baremetal
+        mode: simple
   grep1:
     run:
       class: CommandLineTool
@@ -85,7 +85,7 @@ steps:
     out: [occur]
     hints:
       beeflow:WorkloadRequirement:
-        mode: baremetal
+        mode: simple
   tar:
     run:
       class: CommandLineTool
@@ -117,5 +117,5 @@ steps:
     out: [tarball]
     hints:
       beeflow:WorkloadRequirement:
-        mode: baremetal
+        mode: simple
 
