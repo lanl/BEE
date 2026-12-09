@@ -8,8 +8,8 @@ from copy import deepcopy
 import io
 import os
 from beeflow.common import log as bee_logging
-from beeflow.common.worker.worker import Worker
-from beeflow.common.worker.utils import format_runtime
+from beeflow.common.worker.worker import (Worker, WorkerError)
+import beeflow.common.worker.utils as worker_utils
 log = bee_logging.setup(__name__)
 
 # Map from flux states to BEE statuses
@@ -133,7 +133,13 @@ class FluxWorker(Worker):
         log.info(f'Submitting task: {task.name}')
         jobspec = self.build_jobspec(task)
         flux = self.flux.Flux()
-        job_id = self.job.submit(flux, jobspec)
+        try:
+            job_id = self.job.submit(flux, jobspec)
+        except Exception as exc:
+            _, stderr_path = self.resolve_stdout_stderr(task)
+            worker_utils.write_submit_failure(stderr_path, str(exc))
+            raise WorkerError(f'Failed to submit job: {str(exc)}') from exc
+
         job_state, job_info = self.query_task(job_id)
         return job_id, job_state, job_info
 
@@ -155,7 +161,7 @@ class FluxWorker(Worker):
 
         encoded_id = self.job.JobID.encode(job_info['id'],encoding='f58')
         job_info['id'] = encoded_id
-        job_info['runtime'] = format_runtime(job_info['runtime'])
+        job_info['runtime'] = worker_utils.format_runtime(job_info['runtime'])
 
         # TODO: May need to check for return codes other than 0 if
         # specified by the task (although I'm not sure how we can keep
