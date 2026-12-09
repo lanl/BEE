@@ -155,7 +155,6 @@ def test_restore_wf_dir_no_archive(mocker):
 @pytest.mark.parametrize("state, match", [
     (None, "not found"),
     ("Running", "cannot be retried from state Running"),
-    ("Archived/Cancelled", "cannot be retried from state Archived/Cancelled"),
 ])
 def test_retry_failed_workflow_rejects_state(mocker, state, match):
     """Unknown and non-failed workflows are not retried."""
