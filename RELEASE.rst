@@ -1,5 +1,5 @@
-Publishing a new release
-========================
+Guide for publishing a new release
+==================================
 
 This procedure covers both final releases and prereleases of BEE. Complete the
 release from a system that can run the required LANL tests and reach PyPI. Some
@@ -26,11 +26,16 @@ The examples below use ``0.x.x`` as the release version.
       git switch develop
       git pull --ff-only origin develop
       git switch -c release/0.x.x
-
 2. Prepare the release branch:
 
    * Set the release version in ``pyproject.toml``.
-   * Update the version, tag names, and documentation URLs in ``README.rst``
+
+   * Verify the stable release version and tag, and the upcoming prerelease
+     version, tag, and documentation URL in ``README.rst`` are correct. The prerelease
+     documentation link may not work until the prerelease tag is pushed 
+     and the documentation workflow completes.
+
+
    * Review the changes since the previous release tag before updating
      ``HISTORY.md``. First, list the tags to identify the previous final
      release::
@@ -41,7 +46,7 @@ The examples below use ``0.x.x`` as the release version.
      Then review the commits in chronological order, including their full
      messages and changed-file summaries::
 
-         git log <previous-release-tag>..origin/develop --first-parent --reverse --format=fuller --stat
+         git log <previous-release-tag>..origin/develop --first-parent 
 
      ``--first-parent`` follows the main ``develop`` history and avoids
      expanding every merged branch into its individual commits. Use the output
@@ -67,10 +72,10 @@ The examples below use ``0.x.x`` as the release version.
 5. Verify the release commit on ``main``:
 
    * The version in ``pyproject.toml`` matches the planned release version.
-   * The documentation workflow in ``.github/workflows/docs.yml`` completed
+   * The documentation workflow in ``.github/workflows/testing-coverage-docs.yml`` completed
      successfully.
 
-   * The current coverage badge is available at:   
+   * The current coverage badges should match the values in the comment of the latest pushed PR when this procedure is completed and are available at:   
        | https://lanl.github.io/BEE/badges/develop/coverage.svg     
        | https://lanl.github.io/BEE/badges/main/coverage.svg
   
