@@ -8,6 +8,7 @@ poetry.lock
 *.tgz
 *.tar.gz
 *.log
+*.html
 .python-version
 .DS_Store
 .idea

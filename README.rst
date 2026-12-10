@@ -47,11 +47,11 @@ BEE Sites
      - Documentation
 
    * - Stable release
-     - ``0.1.13``
+     - ``0.1.14``
      - `https://lanl.github.io/BEE/ <https://lanl.github.io/BEE/>`__
    * - Pre-release
-     - ``0.1.14dev1``
-     - `https://lanl.github.io/BEE/0.1.14dev1/ <https://lanl.github.io/BEE/0.1.14dev1/>`__
+     - ``0.1.15dev1``
+     - `https://lanl.github.io/BEE/0.1.15dev1/ <https://lanl.github.io/BEE/0.1.15dev1/>`__
 
 
 Contact
@@ -89,7 +89,7 @@ Contributors:
 Concept and Design Contributors
 
 * James Ahrens
-* Curt Canada 
+* Curt Canada
 * Li-Ta Lo
 * Allen McPherson
 * Louis Vernon

@@ -1,3 +1,21 @@
+### 0.1.14
+
+Major features include:
+
+- Allow users to retry a workflow with failed tasks
+  - Users can make corrections to address failures then retry
+      the workflow from point of failure
+  - Resets the number of restarts for checkpointed tasks, allowing additional restarts
+
+- Rename the mode to for front-end or local tasks to `simple`, matching the BEE ``Simple`` scheduler and avoiding confusing terminology
+
+- Improve metadata for `simple` tasks.
+
+- Record Slurm submission failures in the task's standard error file.
+
+- Update the 'reexecute' command to use the workflow ID, eliminating the need to for the workflow artifact
+
+
 ### 0.1.13
 
 Major features include:
