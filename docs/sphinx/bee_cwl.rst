@@ -313,7 +313,7 @@ submit them to a workload manager such as Slurm or Flux.
 
 The supported parameters are:
 
-* ``mode`` - ``baremetal`` or ``scheduler``. If omitted, ``scheduler`` is assumed.
+* ``mode`` - ``simple`` or ``scheduler``. If omitted, ``scheduler`` is assumed.
 * ``scheduler`` - Optional scheduler name to use with ``mode`` is ``scheduler``, such
 as ``Slurm`` or ``Flux``.
 
@@ -332,7 +332,7 @@ A workflow where data download runs locally, processing uses Slurm::
         # Then download.cwl has
          hints:
            beeflow:WorkloadRequirement
-             mode: baremetal
+             mode: simple
 
       process:
         run: process.cwl  # Uses default scheduler (Slurm)

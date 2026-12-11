@@ -84,6 +84,24 @@ class GraphDatabaseDriver(ABC):
         """
 
     @abstractmethod
+    def reset_failed_tasks(self, workflow_id):
+        """Set the state of all failed tasks in a workflow to 'WAITING'.
+
+        :param workflow_id: the workflow ID
+        :type workflow_id: str
+        """
+
+    @abstractmethod
+    def set_task_hints(self, task_id, hints):
+        """Set the hints of a task.
+
+        :param task_id: the ID of the task
+        :type task_id: str
+        :param hints: the new task hints
+        :type hints: list of Hint
+        """
+
+    @abstractmethod
     def finalize_task(self, task):
         """Set task state to 'COMPLETED' and set inputs from source.
 
