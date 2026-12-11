@@ -686,8 +686,11 @@ def build_to_tar(tag, dockerfile, tarball):
 def pull_deps(outdir: str = typer.Option('.', '--outdir', '-o',
                                          help='directory to store containers in')):
     """Pull required BEE containers and store in outdir."""
-    if cd.check_sqlite3_installed() and cd.check_redis_in_spackenv():
-        print("Redis and sqlite3 already active, run 'beeflow config new'")
+    # Check if redis is already available via spack or existing config
+    has_redis_bin = bool(cd.get_redis_bin_path_from_spack())
+    has_redis_image = cd.REDIS_IMAGE is not None
+    if cd.check_sqlite3_installed() and (has_redis_bin or has_redis_image):
+        print("Redis and sqlite3 already available, run 'beeflow config new'")
         return
     load_check_charliecloud()
     if need_neo4j():
