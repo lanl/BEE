@@ -3,10 +3,13 @@
 from configparser import ConfigParser
 import getpass
 import os
+import sys
 import platform
 import random
 import shutil
 import textwrap
+import subprocess
+import importlib
 import typer
 
 from beeflow.common.config_validator import ConfigValidator
@@ -210,6 +213,15 @@ def unique_port():
     port = ((uid%(16000-7777))+7777)
     return port
 
+def check_sqlite3_installed() -> bool:
+    """Check if sqlite3 is installed."""
+    try:
+        importlib.import_module('sqlite3')
+        return True
+    except ImportError:
+        print("Sqlite3 is not installed")
+        print("Check documentation here: https://lanl.github.io/BEE/installation.html")
+        return False
 
 # Below is the definition of all bee config options, defaults and requirements.
 # This will be used to validate config files on loading them in the BeeConfig
@@ -244,6 +256,57 @@ if os.path.isfile(DEFAULT_REDIS_IMAGE):
 else:
     REDIS_IMAGE = None
 
+def check_redis_in_spackenv() -> bool:
+    """Check for redis in spack environment."""
+    try:
+        subprocess.run(['spack', 'find', 'redis'],
+                       capture_output=True,
+                       text=True,
+                       check=True)
+        return True
+    except subprocess.CalledProcessError as e:
+        if "No matching packages found" in e.stderr or e.returncode != 0:
+            typer.secho(
+                "Redis is not installed on the active spack environment.",
+                fg=typer.colors.YELLOW
+            )
+            print("Using Redis container.")
+        else:
+            print(f'An error occurred: {e.stderr}')
+        return False
+    except FileNotFoundError:
+        if REDIS_IMAGE is None:
+            typer.secho(
+                "Error: the 'spack' command-line tool was not found in your current path",
+                fg=typer.colors.RED
+            )
+            print("Please look at the installation guide at: https://lanl.github.io/BEE/")
+        return False
+
+
+def get_redis_bin_path_from_spack() -> str:
+    """Get the redis bin path from spack if redis is installed."""
+    try:
+        result = subprocess.run(['spack', 'location', '-i', 'redis'],
+                                capture_output=True,
+                                text=True,
+                                check=True)
+        install_path = result.stdout.strip()
+        redis_bin_path = os.path.join(install_path, 'bin')
+        if os.path.isdir(redis_bin_path):
+            return redis_bin_path
+        return ''
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return ''
+
+def check_for_spack_and_redis_image()->bool:
+    """Function to exit the program if there is no redis via spack or container"""
+    if 'pytest' in sys.modules or 'PYTEST_CURRENT_TEST' in os.environ:
+        return False
+    if check_redis_in_spackenv() is False and REDIS_IMAGE is None:
+        sys.exit(1)
+    return True
+
 # Create the validator
 VALIDATOR = ConfigValidator('BEE configuration file and validation information.')
 VALIDATOR.section('DEFAULT', info='Default bee.conf configuration section.')
@@ -270,17 +333,23 @@ VALIDATOR.option('DEFAULT', 'workload_scheduler', choices=('Slurm', 'LSF', 'Flux
 VALIDATOR.option('DEFAULT', 'delete_completed_workflow_dirs', validator=validation.bool_,
                  default=True, info='delete workflow directory for completed jobs', prompt=False)
 
+VALIDATOR.option('DEFAULT', 'neo4j_image', validator=str,
+                 default=NEO4J_IMAGE if NEO4J_IMAGE else '',
+                 info='neo4j container image',
+                 input_fn=filepath_completion_input, prompt=False)
+
+VALIDATOR.option('DEFAULT', 'redis_bin_path', validator=str,
+                 default='', info='Path to redis binaries (from Spack installation)',
+                 prompt=False)
+
 VALIDATOR.option('DEFAULT', 'use_redis_container', validator=validation.bool_,
                  default=True, info='Use the redis container image or spack',
                  prompt=False)
 
-VALIDATOR.option('DEFAULT', 'neo4j_image', validator=validation.file_,
-                 default=NEO4J_IMAGE, info='neo4j container image',
-                 input_fn=filepath_completion_input, prompt=True)
-
-VALIDATOR.option('DEFAULT', 'redis_image', validator=validation.file_,
-                 default=REDIS_IMAGE, info='redis container image',
-                 input_fn=filepath_completion_input, prompt=True)
+VALIDATOR.option('DEFAULT', 'redis_image', validator=str,
+                 default=REDIS_IMAGE if REDIS_IMAGE else '',
+                 info='redis container image',
+                 input_fn=filepath_completion_input, prompt=False)
 
 VALIDATOR.option('DEFAULT', 'spack_path', validator=validation.dir_,
                  default='.', info='Spack environment path',
@@ -493,6 +562,24 @@ class ConfigGenerator:
                 if flux is True and opt_name == 'workload_scheduler':
                     this_default = "Flux"
                     option.prompt = False
+
+                # Detect redis from spack during config generation
+                if sec_name == 'DEFAULT' and opt_name == 'redis_bin_path':
+                    redis_bin = get_redis_bin_path_from_spack()
+                    if redis_bin:
+                        this_default = redis_bin
+                        print(f'Detected redis from Spack at: {redis_bin}')
+
+                # Set use_redis_container based on whether we found redis in spack
+                if sec_name == 'DEFAULT' and opt_name == 'use_redis_container':
+                    # redis_bin_path should already be in sections since it's processed first
+                    redis_bin = self.sections.get('DEFAULT', {}).get('redis_bin_path', '')
+                    if redis_bin:
+                        this_default = False
+                    elif REDIS_IMAGE:
+                        this_default = True
+                    else:
+                        this_default = False
                 if attributes and not interactive and opt_name == 'attributes':
                     scheduler = self.sections.get('DEFAULT', {}).get('workload_scheduler')
                     use_commands = self.sections.get('slurm', {}).get('use_commands', False)
