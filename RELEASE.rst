@@ -103,9 +103,11 @@ The examples below use ``0.x.x`` as the release version.
    poetry publish -u __token__ -p <pypi-long token>
 
 
-9. Verify the published package in a clean virtual environment (ensure python3 is a good version for beeflow)::
+9. Verify the published package in a clean virtual environment:
+    ** (ensure python3 is a good version for beeflow)**
 
-      python3 -m venv /tmp/beeflow-release-check
+      python --version
+      python -m venv /tmp/beeflow-release-check
       . /tmp/beeflow-release-check/bin/activate
       python -m pip install --upgrade pip
       python -m pip install hpc-beeflow==0.x.x
@@ -115,8 +117,8 @@ The examples below use ``0.x.x`` as the release version.
 
     * Change the version in ``pyproject.toml`` to the next development version,
       for example ``0.1.12dev1`` after releasing ``0.1.11``.
-    * Update the prerelease version, tag names, and documentation URLs in
-      ``README.rst``.
+    * Verfity the prerelease version, tag names, and documentation URLs in
+      ``README.rst`` are correct.
     * Verify the documentation build, then merge the pull request into
       ``develop`` after its checks and review are complete.
     * Get the branch merged to develop through the normal procedure.
