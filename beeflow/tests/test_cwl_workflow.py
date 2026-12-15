@@ -301,9 +301,9 @@ def test_workflow_task_req(tmpdir, workdir_value, description):
 
 
 def test_workflow_local(tmpdir):
-    """Regression test of local cat-grep-tar-baremetal example."""
-    expected_wf = expected_folder / "cat-grep-tar-baremetal.cwl"
-    expected_yaml = expected_folder / "cat-grep-tar-baremetal.yml"
+    """Regression test of local cat-grep-tar-simple example."""
+    expected_wf = expected_folder / "cat-grep-tar-simple.cwl"
+    expected_yaml = expected_folder / "cat-grep-tar-simple.yml"
 
     cat = Task(
         name="cat",
@@ -315,7 +315,7 @@ def test_workflow_local(tmpdir):
             Output("contents", "stdout"),
             Output("cat_stderr", "stderr", source="cat/cat_stderr"),
         ],
-        hints=[Workload(mode="baremetal")],
+        hints=[Workload(mode="simple")],
     )
 
     grep0 = Task(
@@ -327,7 +327,7 @@ def test_workflow_local(tmpdir):
             Input("text_file", "File", "cat/contents", position=2),
         ],
         outputs=[Output("occur", "stdout")],
-        hints=[Workload(mode="baremetal")],
+        hints=[Workload(mode="simple")],
     )
 
     grep1 = Task(
@@ -339,7 +339,7 @@ def test_workflow_local(tmpdir):
             Input("text_file", "File", "cat/contents", position=2),
         ],
         outputs=[Output("occur", "stdout")],
-        hints=[Workload(mode="baremetal")],
+        hints=[Workload(mode="simple")],
     )
 
     tar = Task(
@@ -359,21 +359,21 @@ def test_workflow_local(tmpdir):
                 source="tar/tarball",
             )
         ],
-        hints=[Workload(mode="baremetal")],
+        hints=[Workload(mode="simple")],
     )
 
-    workflow = Workflow("cat-grep-tar-baremetal", [cat, grep0, grep1, tar])
+    workflow = Workflow("cat-grep-tar-simple", [cat, grep0, grep1, tar])
 
     with tmpdir.as_cwd():
         workflow.dump_wf(".")
         workflow.dump_yaml(".")
 
-        with open("cat-grep-tar-baremetal.cwl", "r") as f1, open(expected_wf, "r") as f2:
+        with open("cat-grep-tar-simple.cwl", "r") as f1, open(expected_wf, "r") as f2:
             actual = f1.read()
             expected = f2.read()
             assert actual == expected
 
-        with open("cat-grep-tar-baremetal.yml", "r") as f1, open(expected_yaml, "r") as f2:
+        with open("cat-grep-tar-simple.yml", "r") as f1, open(expected_yaml, "r") as f2:
             actual = f1.read()
             expected = f2.read()
             assert actual.rstrip() == expected.rstrip()

@@ -448,13 +448,13 @@ class CwlParser:
             if not isinstance(mode, str):
                 raise CwlParseError(
                     'beeflow:WorkloadRequirement mode must be a string. '
-                    'Supported modes are "baremetal" and "scheduler".'
+                    'Supported modes are "simple" and "scheduler".'
                 )
             mode_lower = mode.lower()
-            if mode_lower not in ('baremetal', 'scheduler'):
+            if mode_lower not in ('simple', 'scheduler'):
                 raise CwlParseError(
                     f'Unsupported beeflow:WorkloadRequirement mode {mode!r}. '
-                    'Supported modes are "baremetal" and "scheduler".'
+                    'Supported modes are "simple" and "scheduler".'
                 )
 
         # Validate scheduler field if present

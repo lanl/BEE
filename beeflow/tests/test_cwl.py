@@ -174,9 +174,9 @@ import pytest
         ),
         (
             cwl.WorkloadRequirement,
-            {'mode': 'baremetal'},
-            "beeflow:WorkloadRequirement:\n  mode: baremetal\n",
-            {'beeflow:WorkloadRequirement': {'mode': 'baremetal'}},
+            {'mode': 'simple'},
+            "beeflow:WorkloadRequirement:\n  mode: simple\n",
+            {'beeflow:WorkloadRequirement': {'mode': 'simple'}},
         ),
         (
             cwl.WorkloadRequirement,
@@ -191,9 +191,9 @@ import pytest
         ),
         (
             cwl.Hints,
-            {'hints': [cwl.WorkloadRequirement(mode='baremetal')]},
-            "hints:\n  beeflow:WorkloadRequirement:\n    mode: baremetal\n",
-            {'hints': {'beeflow:WorkloadRequirement': {'mode': 'baremetal'}}},
+            {'hints': [cwl.WorkloadRequirement(mode='simple')]},
+            "hints:\n  beeflow:WorkloadRequirement:\n    mode: simple\n",
+            {'hints': {'beeflow:WorkloadRequirement': {'mode': 'simple'}}},
         ),
         (
             cwl.CheckpointRequirement,
