@@ -37,7 +37,7 @@
               <img src="_static/BEEGrey.jpg" class="logo" alt="Logo"/>
           </a>
               <div class="version">
-                0.1.13
+                0.1.14
               </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
@@ -422,7 +422,7 @@ It allows a workflow to run tasks locally through the Simple worker, as well as,
 submit them to a workload manager such as Slurm or Flux.</p>
 <p>The supported parameters are:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">mode</span></code> - <code class="docutils literal notranslate"><span class="pre">baremetal</span></code> or <code class="docutils literal notranslate"><span class="pre">scheduler</span></code>. If omitted, <code class="docutils literal notranslate"><span class="pre">scheduler</span></code> is assumed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mode</span></code> - <code class="docutils literal notranslate"><span class="pre">simple</span></code> or <code class="docutils literal notranslate"><span class="pre">scheduler</span></code>. If omitted, <code class="docutils literal notranslate"><span class="pre">scheduler</span></code> is assumed.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">scheduler</span></code> - Optional scheduler name to use with <code class="docutils literal notranslate"><span class="pre">mode</span></code> is <code class="docutils literal notranslate"><span class="pre">scheduler</span></code>, such</p></li>
 </ul>
 <p>as <code class="docutils literal notranslate"><span class="pre">Slurm</span></code> or <code class="docutils literal notranslate"><span class="pre">Flux</span></code>.</p>
@@ -438,7 +438,7 @@ default workload scheduler, preserving the usual behavior.</p>
     <span class="c1"># Then download.cwl has</span>
      <span class="n">hints</span><span class="p">:</span>
        <span class="n">beeflow</span><span class="p">:</span><span class="n">WorkloadRequirement</span>
-         <span class="n">mode</span><span class="p">:</span> <span class="n">baremetal</span>
+         <span class="n">mode</span><span class="p">:</span> <span class="n">simple</span>
 
   <span class="n">process</span><span class="p">:</span>
     <span class="n">run</span><span class="p">:</span> <span class="n">process</span><span class="o">.</span><span class="n">cwl</span>  <span class="c1"># Uses default scheduler (Slurm)</span>

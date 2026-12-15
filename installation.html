@@ -37,7 +37,7 @@
               <img src="_static/BEEGrey.jpg" class="logo" alt="Logo"/>
           </a>
               <div class="version">
-                0.1.13
+                0.1.14
               </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
@@ -99,7 +99,7 @@
 <section id="requirements">
 <h2>Requirements:<a class="headerlink" href="#requirements" title="Permalink to this heading"></a></h2>
 <ul>
-<li><p><strong>Python version 3.11 to 3.14</strong></p></li>
+<li><p><strong>Python version 3.11 to 3.15</strong></p></li>
 <li><dl class="simple">
 <dt><a class="reference external" href="https://hpc.github.io/charliecloud/">Charliecloud</a> <strong>version 0.34 (or greater)</strong></dt><dd><p>Charliecloud is installed on Los Alamos National Laboratory (LANL) clusters and can be invoked via <code class="docutils literal notranslate"><span class="pre">module</span> <span class="pre">load</span> <span class="pre">charliecloud</span></code> before running beeflow. If you are on a system that does not have the module, <a class="reference external" href="https://hpc.github.io/charliecloud/">Charliecloud</a> is easily installed in user space and requires no privileges to install. To insure Charliecloud is available in subsequent runs add <code class="docutils literal notranslate"><span class="pre">module</span> <span class="pre">load</span> <span class="pre">charliecloud</span></code> (or if you installed it <code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">PATH=&lt;path_to_ch-run&gt;:$PATH</span></code>) to your .bashrc (or other appropriate shell initialization file). BEE runs dependencies from a Charliecloud container and uses it to run the graph database neo4j and other dependencies. The default container runtime for containerized applications in BEE is Charliecloud.</p>
 </dd>
@@ -124,10 +124,17 @@
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mkdir</span> <span class="n">beeflow</span><span class="o">-</span><span class="n">env</span>
 <span class="n">python3</span> <span class="o">-</span><span class="n">m</span> <span class="n">venv</span> <span class="n">beeflow</span><span class="o">-</span><span class="n">env</span>
 <span class="n">source</span> <span class="n">beeflow</span><span class="o">-</span><span class="n">env</span><span class="o">/</span><span class="nb">bin</span><span class="o">/</span><span class="n">activate</span>
+<span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">upgrade</span> <span class="n">pip</span>
 <span class="n">pip</span> <span class="n">install</span> <span class="n">hpc</span><span class="o">-</span><span class="n">beeflow</span>
 </pre></div>
 </div>
-<p>You will need to activate the environment with the command <code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">beeflow-env/bin/activate</span></code> and type <code class="docutils literal notranslate"><span class="pre">deactivate</span></code> when done.</p>
+<p>You will need to activate the environment with the command
+<code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">beeflow-env/bin/activate</span></code> and type <code class="docutils literal notranslate"><span class="pre">deactivate</span></code> when done.</p>
+<p>If you are using Flux, replace the second-line in the example above with:</p>
+<p><code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">-m</span> <span class="pre">venv</span> <span class="pre">--system-site-packages</span> <span class="pre">beeflow-env</span></code></p>
+<p>To check your environment is configured correctly for Flux, run
+the following command:</p>
+<p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-c</span> <span class="pre">&quot;from</span> <span class="pre">flux</span> <span class="pre">import</span> <span class="pre">job;</span> <span class="pre">print('Flux</span> <span class="pre">bindings</span> <span class="pre">found')&quot;</span></code></p>
 <p>An alternative is to install Poetry in your python environment and use it
 to manage BEE’s dependencies, but we suggest this only for contributors.
 For more information click on the Developer’s Guide in this documentation.</p>
