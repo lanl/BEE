@@ -737,7 +737,7 @@ class BeeParser:
         :type wf_path: str
         :rtype: (Workflow, list of Task)
         """
-        self.spec, self.path = self._load_spec(spec)
+        self.spec, self.path = self.load_spec(spec)
         self.params = load_job_inputs(job, BeeParseError) if job else {}
 
         if isinstance(self.spec, workflow_api.Workflow):
@@ -760,7 +760,7 @@ class BeeParser:
         return workflow, tasks
 
     @staticmethod
-    def _load_spec(spec):
+    def load_spec(spec):
         """Load a Workflow object or a Python/YAML specification file.
 
         :param spec: a Workflow object or .py/.yaml/.yml specification path
@@ -804,7 +804,7 @@ class BeeParser:
 
         :rtype: (Workflow, list of Task)
         """
-        self._validate_bee_spec(self.spec)
+        self.validate_spec(self.spec)
         tasks = [
                 self._parse_bee_task(task, workflow_id, workdir)
                 for task in self.spec.tasks
@@ -825,7 +825,8 @@ class BeeParser:
                 )
         return workflow, tasks
 
-    def _validate_bee_spec(self, spec):
+    @staticmethod
+    def validate_spec(spec):
         """Validate a workflow_api.Workflow specification.
 
         :param spec: the python API workflow specification

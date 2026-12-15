@@ -56,9 +56,24 @@ def _parse_cwl(workflow_id, workflow_name, spec, job=None, workdir=".", wf_path=
     )
 
 
+def _read_native_definition(path):
+    """Load the authoring representation only when conversion is requested."""
+    return import_module("beeflow.common.workflow_conversion").read_native(path)
+
+
+def _write_python_definition(definition):
+    """Render a native Python authoring definition."""
+    return import_module("beeflow.common.workflow_conversion").write_python(definition)
+
+
+def _write_yaml_definition(definition):
+    """Render a native YAML authoring definition."""
+    return import_module("beeflow.common.workflow_conversion").write_yaml(definition)
+
+
 @dataclass(frozen=True)
 class WorkflowFormat:
-    """Read adapter contract, usable by built-ins and installed extensions.
+    """Execution reader plus optional loss-checked authoring conversion hooks.
 
     parse has the same signature as BeeParser.parse_workflow and returns a
     (Workflow, list[Task]) pair. probe is an optional cheap content discriminator;
@@ -74,6 +89,8 @@ class WorkflowFormat:
     probe: Callable | None = None
     discovery_priority: int = 0
     bundle_directory: bool = False
+    read_definition: Callable | None = None
+    write_definition: Callable | None = None
 
     def recognizes(self, path):
         """Return whether this adapter recognizes a file without parsing it."""
@@ -102,6 +119,34 @@ class WorkflowFormat:
         except Exception as error:  # pylint: disable=W0718
             raise WorkflowFormatError(f"{self.name} workflow: {error}") from error
 
+    def read_workflow_definition(self, path):
+        """Read portable authoring semantics, never reverse-engineer execution models."""
+        if self.read_definition is None:
+            raise WorkflowFormatError(f"{self.name} does not support authoring conversion")
+        try:
+            definition = self.read_definition(Path(path))
+            model = import_module("beeflow.common.workflow_definition").WorkflowDefinition
+            if not isinstance(definition, model):
+                raise TypeError("expected a WorkflowDefinition authoring model")
+            return model(definition.to_document())
+        except Exception as error:  # pylint: disable=broad-exception-caught
+            raise WorkflowFormatError(f"{self.name} conversion: {error}") from error
+
+    def render_workflow_definition(self, definition):
+        """Render text or report unrepresentable features before any file is written."""
+        if self.write_definition is None:
+            raise WorkflowFormatError(f"{self.name} does not support export")
+        try:
+            model = import_module("beeflow.common.workflow_definition").WorkflowDefinition
+            if not isinstance(definition, model):
+                raise TypeError("expected a WorkflowDefinition authoring model")
+            result = self.write_definition(model(definition.to_document()))
+            if not isinstance(result, str) or not result.strip():
+                raise TypeError("expected non-empty workflow text")
+            return result
+        except Exception as error:  # pylint: disable=broad-exception-caught
+            raise WorkflowFormatError(f"{self.name} export: {error}") from error
+
 
 class FormatRegistry:
     """Resolve formats and directory candidates without executing workflows."""
@@ -128,6 +173,9 @@ class FormatRegistry:
             adapter.probe is not None and not callable(adapter.probe)
         ):
             raise WorkflowFormatError("Adapter parse/probe must be callable")
+        if any(hook is not None and not callable(hook)
+               for hook in (adapter.read_definition, adapter.write_definition)):
+            raise WorkflowFormatError("Adapter read_definition/write_definition must be callable")
         if not isinstance(adapter.discovery_priority, int) or not isinstance(
             adapter.bundle_directory, bool
         ):
@@ -173,6 +221,21 @@ class FormatRegistry:
             )
         return preferred[0]
 
+    def resolve_writer(self, path, format_name=None):
+        """Infer a writer by suffix only; output files need not already exist."""
+        if format_name is not None:
+            adapter = self.resolve(path, format_name=format_name)
+            if adapter.write_definition is None:
+                raise WorkflowFormatError(f"{adapter.name} does not support export")
+            return adapter
+        matches = [adapter for adapter in self.formats.values()
+                   if adapter.write_definition is not None
+                   and Path(path).suffix.lower() in adapter.extensions]
+        if len(matches) != 1:
+            detail = "Ambiguous workflow writers" if matches else "No workflow writer recognizes"
+            raise WorkflowFormatError(f"{detail} {path}; specify --to")
+        return matches[0]
+
 
 def get_registry():
     """Build the registry, including installed beeflow.workflow_formats entry points.
@@ -182,8 +245,12 @@ def get_registry():
     """
     registry = FormatRegistry()
     for adapter in (
-        WorkflowFormat("python", (".py",), _parse_bee),
-        WorkflowFormat("yaml", (".yaml", ".yml"), _parse_bee, probe=_bee_yaml),
+        WorkflowFormat("python", (".py",), _parse_bee,
+                       read_definition=_read_native_definition,
+                       write_definition=_write_python_definition),
+        WorkflowFormat("yaml", (".yaml", ".yml"), _parse_bee, probe=_bee_yaml,
+                       read_definition=_read_native_definition,
+                       write_definition=_write_yaml_definition),
         WorkflowFormat("cwl", (".cwl", ".yaml", ".yml", ".json"), _parse_cwl,
                        probe=_cwl, discovery_priority=10, bundle_directory=True),
     ):

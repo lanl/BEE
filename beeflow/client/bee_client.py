@@ -37,6 +37,7 @@ from beeflow.common import paths
 from beeflow.common.object_models import generate_workflow_id
 from beeflow.common.parser.formats import WorkflowFormatError, get_registry
 from beeflow.common.workflow_archive import WorkflowArchiveError, read_workflow_archive
+from beeflow.common.workflow_conversion import convert_workflow
 from beeflow.client import remote_client
 from beeflow.wf_manager.models import (
     RetryWorkflowRequest,
@@ -1170,6 +1171,24 @@ def dag(
             "(Graphviz not found, so no rendered DAG was produced.)",
             fg=typer.colors.GREEN,
         )
+
+
+@app.command("convert")
+def convert_command(
+    workflow: pathlib.Path = typer.Argument(..., help="trusted Python or BEE YAML workflow file"),
+    output: pathlib.Path = typer.Option(..., "--output", "-o", help="destination workflow file"),
+    to: Optional[str] = typer.Option(None, "--to", help="override output format inference"),
+    overwrite: bool = typer.Option(False, "--overwrite", help="replace an existing output file"),
+):
+    """Export a workflow without BEE services; Python input executes trusted code."""
+    try:
+        destination = convert_workflow(
+            workflow, output, to=to, overwrite=overwrite, on_warning=warn
+        )
+    except WorkflowFormatError as error:
+        return error_exit(str(error))
+    typer.secho(f"Workflow exported to {destination}", fg=typer.colors.GREEN)
+    return destination
 
 
 @app.callback(invoke_without_command=True)

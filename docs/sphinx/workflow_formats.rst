@@ -179,12 +179,15 @@ Descriptor fields:
 * ``bundle_directory``: boolean, default ``False``. When true, direct-file
   submission packages the parent directory and its resources, as CWL does.
   Otherwise it packages just the main file and an explicitly supplied job file.
+* ``read_definition`` / ``write_definition``: optional authoring conversion hooks,
+  default ``None``. These use a loss-checked ``WorkflowDefinition``, not execution
+  models. See :doc:`workflow_conversion` for the contract and native exporters.
 
 The registry checks return model types and reports parser/probe errors with
 format context. It does not supply missing execution semantics: an adapter is
 responsible for translating its source format faithfully and rejecting
 unsupported constructs. No additional package/asset-staging hooks are defined
-in this initial read-adapter contract.
+in this adapter contract.
 
 An adapter can build ``beeflow.common.workflow_api.Workflow`` authoring objects
 and delegate their validation/conversion to ``BeeParser`` rather than duplicating
@@ -212,14 +215,16 @@ Testing and remaining work
 
    poetry install --extras cwl
    pytest beeflow/tests/test_workflow_formats.py beeflow/tests/test_parser.py \
-     beeflow/tests/test_bee_parser.py beeflow/tests/test_bee_client.py -q
+     beeflow/tests/test_bee_parser.py beeflow/tests/test_bee_client.py \
+     beeflow/tests/test_workflow_conversion.py -q
 
 Tests cover optional-import isolation, installed entry points, discovery,
 normalized execution models, linked CWL tools, and custom-format reexecution.
 See :doc:`workflow_testing` for service-stack tests. The adapter boundary does
 not change scoped dependency readiness or scheduler/runtime behavior.
 
-A conversion/export command remains subsequent phase-4 work. Adapters currently
-declare **reading**, not writing capabilities.
-The planned converter will infer output format from ``--output`` and allow a
-``--to`` override with a mismatch warning; no conversion CLI is provided yet.
+Native Python/YAML :doc:`workflow_conversion` is available through ``beeflow
+convert``. It infers the output format from ``--output``, supports ``--to`` with
+a suffix-mismatch warning, and guards overwrites. CWL authoring conversion and
+the remaining native feature-parity audit are subsequent phase-4 work; execution
+reader support alone does not imply lossless conversion or export support.

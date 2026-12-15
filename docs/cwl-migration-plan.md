@@ -23,7 +23,7 @@ phase 4 is in progress, with restart fixes and the optional format-adapter bound
 | 1 | New python API (`workflow_api.py`), `BeeParser` conversion, runtime `{placeholder}` command substitution, simplified `beeflow submit` (workflow path only) | Complete |
 | 2 | Explicit `depends_on` dependencies that don't share data (graph database dependency edges); task workdirs and containers; multiple commands per task | Implemented on this branch; validation in progress |
 | 3 | Versioned YAML front end translating to the Python API; single-file/directory/archive submission, examples and authoring reference | Implemented on this branch; local validation in progress |
-| 4 | Isolate optional CWL support behind workflow-format adapters; clean up core models, add conversion and update examples/tests/docs (issues #1197-#1205) | Restart fixes, adapters and metadata compatibility implemented; converter and parity audit pending |
+| 4 | Isolate optional CWL support behind workflow-format adapters; clean up core models, add conversion and update examples/tests/docs (issues #1197-#1205) | Restart fixes, adapters, metadata compatibility and native export implemented; CWL conversion and parity audit pending |
 
 The CWL parser and the older `beeflow.common.cwl.workflow` API remain supported
 with optional CWL dependencies installed, so both can be compared while the pivot progresses.
@@ -64,15 +64,23 @@ The format-adapter boundary is now implemented; see the
   explicit adapter selection; unsafe resource paths/links and executable YAML
   metadata are rejected. Existing archive directory names are retained.
 
+- Native conversion now uses a versioned data-only `WorkflowDefinition` authoring
+  snapshot, separate from execution models. It retains references, explicit
+  dependencies, relative paths, params/inputs, resources/containers and scripts.
+- `beeflow convert` supports Python/YAML reading and export. Writer hooks are
+  independent of execution reader support. Output inference, `--to` mismatch
+  warnings, explicit overwrite guards and atomic output publishing are implemented.
+  Unknown/custom semantics are rejected rather than dropped. Assets and job
+  overrides are not embedded. See the [conversion guide](sphinx/workflow_conversion.rst).
+
 Remaining phase-4 work:
 
 - Continue preserving stored records and CWL execution through its adapter.
   Unsupported constructs must be reported, not silently converted with changed semantics.
-- A conversion command should infer the output format from `--output`, with
-  optional `--to` overriding inference. A mismatch warns; an unknown suffix
-  without `--to` errors. Existing output files require an explicit overwrite
-  option. Adapters advertise writing support separately from reading support.
-  No conversion CLI is implemented in the current adapter slice.
+- Implement a loss-checked CWL authoring importer for the representable native
+  subset, with explicit reports for unsupported semantics. CWL conversion and
+  legacy CWL-generator conversion currently fail explicitly. CWL export is not
+  implemented; execution support remains available through the optional adapter.
 - Audit feature parity (checkpoint settings, builders and scheduler options)
   before removing any legacy definitions or runtime models. Internal hint and
   requirement objects still consumed by workers are not automatically obsolete

@@ -218,6 +218,7 @@ def test_python_yaml_without_optional_cwl_imports(tmp_path):
         from beeflow.common.parser import BeeParser, CwlParser
         from beeflow.common.parser.formats import get_registry, WorkflowFormatError
         from beeflow.client import bee_client
+        from beeflow.common.workflow_conversion import convert_workflow
 
         root = Path(sys.argv[1])
         yaml_path = root / 'workflow.yaml'
@@ -233,6 +234,11 @@ def test_python_yaml_without_optional_cwl_imports(tmp_path):
             workflow, tasks = registry.resolve(path).parse_workflow('wf', None, path)
             assert tasks[0].name == 'run'
             assert bee_client._workflow_format(path).name in {'python', 'yaml'}
+        exported_python = root / 'exported.py'
+        exported_yaml = root / 'exported.yaml'
+        convert_workflow(yaml_path, exported_python)
+        convert_workflow(exported_python, exported_yaml)
+        assert registry.resolve(exported_yaml).parse_workflow('wf', None, exported_yaml)[1]
         try:
             registry.resolve(root / 'old.cwl').parse_workflow('wf', 'old', root / 'old.cwl')
         except WorkflowFormatError as error:
