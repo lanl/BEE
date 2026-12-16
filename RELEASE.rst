@@ -104,7 +104,7 @@ The examples below use ``0.x.x`` as the release version.
 
 
 9. Verify the published package in a clean virtual environment:
-    ** (ensure python3 is a good version for beeflow)**
+    **(Ensure python is a good version for beeflow)**::
 
       python --version
       python -m venv /tmp/beeflow-release-check
