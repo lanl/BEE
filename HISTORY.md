@@ -7,9 +7,9 @@ Allow users to retry a workflow with failed tasks
       the workflow from point of failure
   - Will reset the number of restarts for checkpointed tasks, allowing additional restarts
 
-Rename the mode for front-end or local tasks to `simple`, matching the BEE `Simple` scheduler
+Rename the mode for front-end or local tasks to ``simple``, matching the BEE ``Simple`` scheduler
 
-Improve metadata for `simple` tasks.
+Improve metadata for ``simple`` tasks.
 
 Record Slurm submission failures in the task's standard error file.
 

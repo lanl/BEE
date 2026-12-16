@@ -431,51 +431,16 @@ jobs:
           keep_files: true
 
   build-and-publish-docs:
-    if: ${{ always() }}
+    if: ${{ always() && github.ref != 'refs/heads/main' }}
     needs: [coverage]
     name: Build Docs
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
-    concurrency:
-      group: gh-pages
-      cancel-in-progress: false
 
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - name: Checkout latest release tag
-        if: github.ref == 'refs/heads/main'
-        run: |
-          git fetch --tags --force
-
-          # Consider only tags of the form X.Y.Z (e.g. 0.1.13)
-          LATEST_TAG="$(
-            git tag --sort=-version:refname |
-            grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' |
-            head -n 1 || true
-          )"
-
-          if [ -z "$LATEST_TAG" ]; then
-            echo "No valid release tag found."
-            exit 1
-          fi
-
-          echo "Latest tag: $LATEST_TAG"
-          git checkout "$LATEST_TAG"
-
       - name: Install BEE and Build Docs
         run: ./ci/docs.sh
 
-      - name: Publish latest docs to root
-        if: github.ref == 'refs/heads/main'
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: ./docs/sphinx/_build/html
-          destination_dir: .
-          keep_files: true

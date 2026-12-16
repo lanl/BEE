@@ -72,9 +72,8 @@ The examples below use ``0.x.x`` as the release version.
 5. Verify the release commit on ``main``:
 
    * The version in ``pyproject.toml`` matches the planned release version.
-   * The documentation workflow in ``.github/workflows/testing-coverage-docs.yml`` completed
-     successfully.
-
+   * The ``Build Docs`` check passed on the release pull request from
+     ``develop`` into ``main``.
    * The current coverage badges should match the values in the comment of the latest pushed PR when this procedure is completed and are available at:   
        | https://lanl.github.io/BEE/badges/develop/coverage.svg     
        | https://lanl.github.io/BEE/badges/main/coverage.svg
@@ -83,8 +82,11 @@ The examples below use ``0.x.x`` as the release version.
    tag whose version matches ``pyproject.toml`` exactly, and publish the GitHub
    release.
 
-   After github actions have run, verify the documentation:
-       | https://lanl.github.io/BEE/
+   The release tag triggers the ``Build and Publish Tag Docs`` workflow.
+   Wait for the workflow and the GitHub Pages deployment to complete.
+
+   Verify that the documentation for the new release is available at
+   https://lanl.github.io/BEE/ and at the versioned documentation URL.
 
 7. Check out the tagged release and build the distributions::
 
@@ -101,9 +103,11 @@ The examples below use ``0.x.x`` as the release version.
    poetry publish -u __token__ -p <pypi-long token>
 
 
-9. Verify the published package in a clean virtual environment (ensure python3 is a good version for beeflow)::
+9. Verify the published package in a clean virtual environment:
+    **(Ensure python is a good version for beeflow)**::
 
-      python3 -m venv /tmp/beeflow-release-check
+      python --version
+      python -m venv /tmp/beeflow-release-check
       . /tmp/beeflow-release-check/bin/activate
       python -m pip install --upgrade pip
       python -m pip install hpc-beeflow==0.x.x
@@ -113,8 +117,8 @@ The examples below use ``0.x.x`` as the release version.
 
     * Change the version in ``pyproject.toml`` to the next development version,
       for example ``0.1.12dev1`` after releasing ``0.1.11``.
-    * Update the prerelease version, tag names, and documentation URLs in
-      ``README.rst``.
+    * Verfity the prerelease version, tag names, and documentation URLs in
+      ``README.rst`` are correct.
     * Verify the documentation build, then merge the pull request into
       ``develop`` after its checks and review are complete.
     * Get the branch merged to develop through the normal procedure.
