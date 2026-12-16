@@ -54,19 +54,26 @@ def start(log):
         proc = subprocess.Popen(cmd, env=env, stdout=log, stderr=log)
     else:
         conf_path = setup_config(container=False)
-        redis_exists = shutil.which('redis-server')
         cmd = ['redis-server', conf_path]
 
-        if not redis_exists:
+        # First, try using cached redis_bin_path from config
+        redis_bin_path = bc.get("DEFAULT", "redis_bin_path")
+        if redis_bin_path and os.path.isdir(redis_bin_path):
+            # Prepend redis bin path to PATH
+            env = dict(os.environ)
+            env['PATH'] = f"{redis_bin_path}:{env.get('PATH', '')}"
+            proc = subprocess.Popen(cmd, env=env, stdout=log, stderr=log)
+        # Fall back to checking if redis-server is already in PATH
+        elif shutil.which('redis-server'):
+            proc = subprocess.Popen(cmd, stdout=log, stderr=log)
+        else:
+            # Last resort: try dynamic spack loading
             spack_path = bc.get("DEFAULT", "spack_path")
             spec = "redis"
-            # Need to add redis version checking
             bash_cmd = f'''
                 source "{spack_path}/share/spack/setup-env.sh"
                 spack load {spec}
                 exec {" ".join(cmd)}
             '''
             proc = subprocess.Popen(["bash", "-lc", bash_cmd], stdout=log, stderr=log)
-        else:
-            proc = subprocess.Popen(cmd, stdout=log, stderr=log)
     return proc

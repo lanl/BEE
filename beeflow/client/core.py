@@ -31,6 +31,7 @@ from beeflow.common import cli_connection
 from beeflow.common import paths
 from beeflow.wf_manager.resources import wf_utils
 from beeflow.client import core_utils
+import beeflow.common.config_driver as cd
 import beeflow.common.worker.utils as worker_utils
 
 
@@ -685,6 +686,12 @@ def build_to_tar(tag, dockerfile, tarball):
 def pull_deps(outdir: str = typer.Option('.', '--outdir', '-o',
                                          help='directory to store containers in')):
     """Pull required BEE containers and store in outdir."""
+    # Check if redis is already available via spack or existing config
+    has_redis_bin = bool(cd.get_redis_bin_path_from_spack())
+    has_redis_image = cd.REDIS_IMAGE is not None
+    if cd.check_sqlite3_installed() and (has_redis_bin or has_redis_image):
+        print("Redis and sqlite3 already available, run 'beeflow config new'")
+        return
     load_check_charliecloud()
     if need_neo4j():
         neo4j_path = os.path.join(os.path.realpath(outdir), 'neo4j.tar.gz')
