@@ -26,7 +26,6 @@ import time
 import importlib.metadata
 import importlib
 from typing import List, Optional
-import jsonpickle
 import requests
 import typer
 import yaml
@@ -39,8 +38,7 @@ from beeflow.common import paths
 from beeflow.common.object_models import generate_workflow_id
 from beeflow.client import remote_client
 from beeflow.wf_manager.models import (
-    CopyWorkflowRequest,
-    CopyWorkflowResponse,
+    RetryWorkflowRequest,
     ListWorkflowsResponse,
     SubmitWorkflowRequest,
     ModifyWorkflowRequest,
@@ -784,24 +782,30 @@ def query(wf_id: Optional[str] = typer.Argument(None, callback=match_short_id)):
     else:
         section= 'slurm attributes'
 
+
     attrs = config_driver.BeeConfig.get(section, 'attributes')
     logging.info(attrs)
     if isinstance(attrs,str):
         attrs = [attr.strip() for attr in attrs.split(',') if attr.strip()]
 
     attr_data=[]
+    visible_attrs = []
     for _task_id, task_name, task_state,metadata in tasks_status:
         if wf_status == 'No Start':
             typer.echo(f'{task_name}')
             continue
 
+        task_attrs = ['pid','runtime'] if metadata.get('scheduler') else attrs
+        for attr in task_attrs:
+            if metadata.get(attr) is not None and attr not in visible_attrs:
+                visible_attrs.append(attr)
+
         output_fields=[task_name,task_state]
-        for attr in attrs:
-            value = metadata.get(attr)
-            if value is not None:
-                output_fields.append(str(value))
+        for attr in visible_attrs:
+            value = metadata.get(attr) if attr in task_attrs else None
+            output_fields.append("" if value is None else str(value))
         attr_data.append(output_fields)
-    headers = ['task_name','task_state'] + attrs
+    headers = ['task_name','task_state'] + visible_attrs
     if attr_data:
         typer.echo(tabulate(attr_data,headers=headers,tablefmt="fancy grid"))
     logging.info('Query workflow:  {resp.text}')
@@ -881,23 +885,37 @@ def cancel(
 
 
 @app.command()
-def copy(wf_id: str = typer.Argument(..., callback=match_short_id)):
-    """Copy an archived workflow."""
-    long_wf_id = wf_id
+def retry(wf_id: str = typer.Argument(..., callback=match_short_id)):
+    """Retry a failed workflow."""
+    try:
+        retry_workflow(wf_id)
+    except ClientError as error:
+        error_exit(str(error))
+    typer.secho(f"Workflow {_short_id(wf_id)} retried!", fg=typer.colors.GREEN)
+
+
+def retry_workflow(wf_id):
+    """Retry a failed workflow.
+
+    Programmatic interface to the retry command, also used by the integration tests.
+
+    :param wf_id: the workflow ID
+    :type wf_id: str
+    :returns: the workflow ID
+    :rtype: str
+    :raises ClientError: if retry fails
+    """
     try:
         conn = _wfm_conn()
         resp = conn.patch(
-            _url(), json=CopyWorkflowRequest(wf_id=long_wf_id).model_dump(), timeout=60
+            _url(), json=RetryWorkflowRequest(wf_id=wf_id).model_dump(), timeout=60
         )
-    except requests.exceptions.ConnectionError:
-        error_exit("Could not reach WF Manager.")
+    except requests.exceptions.ConnectionError as error:
+        raise ClientError("Could not reach WF Manager.") from error
     if resp.status_code != requests.codes.okay:  # pylint: disable=no-member
-        error_exit("WF Manager could not copy workflow.")
-    archive_info = CopyWorkflowResponse.model_validate(resp.json())
-    archive_file = jsonpickle.decode(archive_info.archive_file_pickle)
-    archive_filename = archive_info.archive_filename
-    logging.info(f"Copy workflow: {resp.text}")
-    return archive_file, archive_filename
+        raise ClientError(f"WF Manager could not retry workflow: {resp.text}")
+    logging.info(f"Retry workflow: {resp.text}")
+    return wf_id
 
 
 @app.command()

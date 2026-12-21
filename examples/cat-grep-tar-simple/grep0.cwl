@@ -3,7 +3,7 @@
 cwlVersion: v1.0
 class: CommandLineTool
 baseCommand: grep
-stdout: occur1.txt
+stdout: occur0.txt
 inputs:
   word:
     type: string
@@ -18,4 +18,4 @@ outputs:
     type: stdout
 hints:
   beeflow:WorkloadRequirement:
-    mode: baremetal
+    mode: simple

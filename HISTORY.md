@@ -1,3 +1,55 @@
+### 0.1.14
+
+Major features include:
+
+Allow users to retry a workflow with failed tasks
+  - Users can make corrections to address failures then retry
+      the workflow from point of failure
+  - Will reset the number of restarts for checkpointed tasks, allowing additional restarts
+
+Rename the mode for front-end or local tasks to `simple`, matching the BEE `Simple` scheduler
+
+Improve metadata for `simple` tasks.
+
+Record Slurm submission failures in the task's standard error file.
+
+Update the 'reexecute' command to use the workflow ID.
+   - Users no longer need to search for the workflow artifact
+
+Add python 3.14 support.
+
+Archive user-specified `sbatch` scripts.
+
+Changelog:
+
+ - Retry Failed Workflows (#1257)
+ - Ensure baremetal metadata shows up and add more attributes (#1297)
+ - Record Slurm submit failures in the task stderr file (#1252)
+ - update to debian:12 in clamr docker recipes (#1294)
+ - Refactor reexecute command to take the workflow id (#1275)
+ - Add Python 3.14 support (#1295)
+ - Bump setuptools from 83.0.0 to 84.1.0 (#1293)
+ - Bump flask from 2.3.3 to 3.1.3 (#1292)
+ - Bump pylint from 3.3.6 to 4.0.9 (#1291)
+ - Bump pytest from 7.2.0 to 9.0.3 (#1290)
+ - Update Mistune to 3.3.4 (#1286)
+ - Bump werkzeug from 3.1.8 to 3.1.9 (#1289)
+ - Convert flux job id into base 58 format and make time metadata consistent (#1282)
+ - Bump msgpack from 1.2.1 to 1.2.3 (#1285)
+ - Update FastAPI and Starlett to fix Host header validation (#1283)
+ - Update FastAPI to allow patched Starlette (#1280)
+ - Bump filelock from 3.29.6 to 4.2.1 (#1281)
+ - Bump virtualenv from 21.6.0 to 21.14.13 (#1278)
+ - Add proper documentation and warning for flux users (#1270)
+ - Bump urllib3 from 2.7.0 to 2.8.0 (#1277)
+ - Bump certifi from 2026.6.17 to 2026.10.19 (#1276)
+ - fix checkpoint example to use new parameters for the requirement (#1267)
+ - Bump anyio from 4.14.1 to 4.14.2 (#1274)
+ - Don't add entries in log if task fails and workflow is archived (#1265)
+ - Add precision for coverage comment on PR's.  (#1268)
+ - Fix documentation and validation error for the reexecute command (#1262)
+ - Archive sbatch script (#1259)
+
 ### 0.1.13
 
 Major features include:

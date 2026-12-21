@@ -50,10 +50,10 @@ def scheduler_for_task(task):
         if not isinstance(mode, str):
             raise RuntimeError(
                 'beeflow:WorkloadRequirement mode must be a string. '
-                'Supported modes are "baremetal" and "scheduler".'
+                'Supported modes are "simple" and "scheduler".'
             )
         mode = mode.lower()
-        if mode == 'baremetal':
+        if mode == 'simple':
             selected_scheduler = 'Simple'
         elif mode == 'scheduler':
             selected_scheduler = wl_requirement.get('scheduler', default_sched)
@@ -64,7 +64,7 @@ def scheduler_for_task(task):
         else:
             raise RuntimeError(
                 f'Unsupported beeflow:WorkloadRequirement mode {mode!r}. '
-                'Supported modes are "baremetal" and "scheduler".'
+                'Supported modes are "simple" and "scheduler".'
             )
     worker_class = worker.find_worker(selected_scheduler)
     if worker_class is None:

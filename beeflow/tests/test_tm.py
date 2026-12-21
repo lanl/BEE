@@ -124,11 +124,11 @@ def test_scheduler_for_task_default(mocker):
     assert utils.scheduler_for_task(task) == 'Slurm'
 
 
-def test_scheduler_for_task_baremetal(mocker):
-    """Tests baremetal WorkloadRequirement uses Simple worker."""
+def test_scheduler_for_task_simple(mocker):
+    """Tests simple WorkloadRequirement uses Simple worker."""
     task = generate_tasks(1)[0]
     task.hints.append(Hint(class_='beeflow:WorkloadRequirement',
-                      params={'mode': 'baremetal'}))
+                      params={'mode': 'simple'}))
     assert utils.scheduler_for_task(task) == 'Simple'
 
 
