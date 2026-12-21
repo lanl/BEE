@@ -214,6 +214,7 @@ files = [
     {file = "cachecontrol-0.14.4-py3-none-any.whl", hash = "sha256:b7ac014ff72ee199b5f8af1de29d60239954f223e948196fa3d84adaffc71d2b"},
     {file = "cachecontrol-0.14.4.tar.gz", hash = "sha256:e6220afafa4c22a47dd0badb319f84475d79108100d04e26e8542ef7d3ab05a1"},
 ]
+markers = {main = "extra == \"cwl\""}
 
 [package.dependencies]
 filelock = {version = ">=3.8.0", optional = true, markers = "extra == \"filecache\""}
@@ -812,6 +813,7 @@ files = [
     {file = "cwl_upgrader-1.2.15-py3-none-any.whl", hash = "sha256:42ae4546a433a7439f56282942e3a9369d08d9a2ad31d86cddb1bb298e28640d"},
     {file = "cwl_upgrader-1.2.15.tar.gz", hash = "sha256:bb9e098ba6d1cc82c36dff1cbaad6779d6d9beab5324cf44a121d7faf7d58672"},
 ]
+markers = {main = "extra == \"cwl\""}
 
 [package.dependencies]
 "ruamel.yaml" = ">=0.16.0,<0.20"
@@ -831,6 +833,7 @@ files = [
     {file = "cwl-utils-0.16.tar.gz", hash = "sha256:38182e6dd12b039601ac2f72911b3d93ca4e37efca3b0165ffe162abab3edf7b"},
     {file = "cwl_utils-0.16-py3-none-any.whl", hash = "sha256:3583d02a9f066e0b2710bc974730c37cf8bb4c42c14c5be961357644a3c8f159"},
 ]
+markers = {main = "extra == \"cwl\""}
 
 [package.dependencies]
 CacheControl = "*"
@@ -1175,6 +1178,7 @@ files = [
     {file = "isodate-0.7.2-py3-none-any.whl", hash = "sha256:28009937d8031054830160fce6d409ed342816b543597cece116d966c6d99e15"},
     {file = "isodate-0.7.2.tar.gz", hash = "sha256:4cd1aa0f43ca76f4a6c6c0292a85f40b35ec2e43e315b59f06e6d32171a953e6"},
 ]
+markers = {main = "extra == \"cwl\""}
 
 [[package]]
 name = "isort"
@@ -1530,6 +1534,7 @@ files = [
     {file = "markdown_it_py-4.3.0-py3-none-any.whl", hash = "sha256:7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa"},
     {file = "markdown_it_py-4.3.0.tar.gz", hash = "sha256:91a58fa5b72c71a40cf7177250fd767480d7a2bb3ac426ccfb76fb90305fdaaa"},
 ]
+markers = {main = "extra == \"cwl\""}
 
 [package.dependencies]
 mdurl = ">=0.1,<1.0"
@@ -1728,6 +1733,7 @@ files = [
     {file = "mdurl-0.1.2-py3-none-any.whl", hash = "sha256:84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8"},
     {file = "mdurl-0.1.2.tar.gz", hash = "sha256:bb413d29f5eea38f31dd4754dd7377d4465116fb207585f97bf925588687c1ba"},
 ]
+markers = {main = "extra == \"cwl\""}
 
 [[package]]
 name = "mistune"
@@ -1740,6 +1746,7 @@ files = [
     {file = "mistune-3.4.0-py3-none-any.whl", hash = "sha256:d03cec4c8620f21517a996d82d14f3b59c30d79bda2cc6c56bd32b839f18ce6b"},
     {file = "mistune-3.4.0.tar.gz", hash = "sha256:2eaf7952af928ca8d33b779762effc1da517b62c6ad85ec8ca957e3b07b9782a"},
 ]
+markers = {main = "extra == \"cwl\""}
 
 [[package]]
 name = "mpi4py"
@@ -1902,6 +1909,7 @@ files = [
     {file = "msgpack-1.2.4-cp315-cp315t-win_arm64.whl", hash = "sha256:e38d854f1c60e94f46d998765201126338bde3fe1b029be0d849094bcbef72c2"},
     {file = "msgpack-1.2.4.tar.gz", hash = "sha256:475c44e12f2a5de766a8448783f149c9b33f3f49b88953c6cd739a77d93c732c"},
 ]
+markers = {main = "extra == \"cwl\""}
 
 [[package]]
 name = "mypy-extensions"
@@ -2319,6 +2327,7 @@ files = [
     {file = "pygments-2.21.0-py3-none-any.whl", hash = "sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"},
     {file = "pygments-2.21.0.tar.gz", hash = "sha256:610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c"},
 ]
+markers = {main = "extra == \"cwl\""}
 
 [package.extras]
 windows-terminal = ["colorama (>=0.4.6)"]
@@ -2362,6 +2371,7 @@ files = [
     {file = "pyparsing-3.3.3-py3-none-any.whl", hash = "sha256:ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4"},
     {file = "pyparsing-3.3.3.tar.gz", hash = "sha256:928ae7e20211f3b6f3915a72f06a0cfd29ab9d24279dd6346b6b1a7146397d36"},
 ]
+markers = {main = "extra == \"cwl\""}
 
 [package.extras]
 diagrams = ["jinja2", "railroad-diagrams"]
@@ -2598,6 +2608,7 @@ files = [
     {file = "rdflib-6.2.0-py3-none-any.whl", hash = "sha256:85c34a86dfc517a41e5f2425a41a0aceacc23983462b32e68610b9fad1383bca"},
     {file = "rdflib-6.2.0.tar.gz", hash = "sha256:62dc3c86d1712db0f55785baf8047f63731fa59b2682be03219cb89262065942"},
 ]
+markers = {main = "extra == \"cwl\""}
 
 [package.dependencies]
 isodate = "*"
@@ -2684,6 +2695,7 @@ files = [
     {file = "rich-15.0.0-py3-none-any.whl", hash = "sha256:33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb"},
     {file = "rich-15.0.0.tar.gz", hash = "sha256:edd07a4824c6b40189fb7ac9bc4c52536e9780fbbfbddf6f1e2502c31b068c36"},
 ]
+markers = {main = "extra == \"cwl\""}
 
 [package.dependencies]
 markdown-it-py = ">=2.2.0"
@@ -2703,6 +2715,7 @@ files = [
     {file = "rich_argparse-1.8.0-py3-none-any.whl", hash = "sha256:d2a3ce7854654e2253c578763ab0a32f05016f23a55fadba7b9a91b6c0e92142"},
     {file = "rich_argparse-1.8.0.tar.gz", hash = "sha256:679df3d832fa94ad6e4bdb07ded088cd7ea2dddc58ae9b2b46346a40b06cbc0c"},
 ]
+markers = {main = "extra == \"cwl\""}
 
 [package.dependencies]
 rich = ">=11.0.0"
@@ -2718,6 +2731,7 @@ files = [
     {file = "ruamel.yaml-0.17.21-py3-none-any.whl", hash = "sha256:742b35d3d665023981bd6d16b3d24248ce5df75fdb4e2924e93a05c1f8b61ca7"},
     {file = "ruamel.yaml-0.17.21.tar.gz", hash = "sha256:8b7ce697a2f212752a35c1ac414471dc16c424c9573be4926b56ff3f5d23b7af"},
 ]
+markers = {main = "extra == \"cwl\""}
 
 [package.extras]
 docs = ["ryd"]
@@ -2750,6 +2764,7 @@ files = [
     {file = "schema_salad-8.10.20261106141337-py3-none-any.whl", hash = "sha256:82ce8e2e3756b1b724440a7b8b3920eacfa25bd0e25f844edd8360d18c5fa6b9"},
     {file = "schema_salad-8.10.20261106141337.tar.gz", hash = "sha256:cf13b3dafce841c8426899f204ef033c8270148bce3d4e181c44182c35605e7c"},
 ]
+markers = {main = "extra == \"cwl\""}
 
 [package.dependencies]
 cachecontrol = {version = ">=0.13.1,<0.15", extras = ["filecache"]}
@@ -3357,7 +3372,10 @@ markupsafe = ">=2.1.1"
 [package.extras]
 watchdog = ["watchdog (>=2.3)"]
 
+[extras]
+cwl = ["cwl-utils", "ruamel.yaml"]
+
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<=3.15"
-content-hash = "305d40c3b49b50b7b0343f778cea2581767d8ed00417105510c396ade4249127"
+content-hash = "dc74f9a07936b53f89428085a6f59e266c0e180549962a9f15a52020292af4e7"

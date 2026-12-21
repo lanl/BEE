@@ -153,12 +153,21 @@ def load_yaml_workflow(path):
     Shared placeholder, reference and cycle validation is performed by BeeParser
     after loading. No YAML value is evaluated as Python code.
     """
-    document = _mapping(_read_document(path), "workflow",
+    return workflow_from_document(_read_document(path), default_name=Path(path).stem)
+
+
+def workflow_from_document(document, default_name="workflow"):
+    """Build authoring objects from a versioned data-only workflow document.
+
+    Also used by conversion: structural validation and reference resolution must
+    not diverge between YAML loading and exported workflow definitions.
+    """
+    document = _mapping(document, "workflow",
                         {"bee_version", "name", "description", "tasks"})
     version = document.get("bee_version")
     if not isinstance(version, int) or isinstance(version, bool) or version != 1:
         raise api.WorkflowAPIError("workflow requires bee_version: 1")
-    name = document.get("name", Path(path).stem)
+    name = document.get("name", default_name)
     description = document.get("description", "")
     if not isinstance(name, str) or not name.strip() or not isinstance(description, str):
         raise api.WorkflowAPIError(
