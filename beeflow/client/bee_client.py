@@ -795,7 +795,7 @@ def query(wf_id: Optional[str] = typer.Argument(None, callback=match_short_id)):
             typer.echo(f'{task_name}')
             continue
 
-        task_attrs = ['pid','runtime'] if metadata.get('scheduler') else attrs
+        task_attrs = ['pid','runtime','script_path'] if metadata.get('scheduler') else attrs
         for attr in task_attrs:
             if metadata.get(attr) is not None and attr not in visible_attrs:
                 visible_attrs.append(attr)
