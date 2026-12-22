@@ -110,15 +110,18 @@ class SimpleWorker(Worker):
             with open(paths['returncode'], 'r', encoding='UTF-8') as fp:
                 return_code = int(fp.read().strip())
             job_info['return_code'] = return_code
+            end_time = os.path.getmtime(paths['returncode'])
+            job_info['end_time'] = end_time
             if return_code == 0:
-                end_time = os.path.getmtime(paths['returncode'])
-                job_info['end_time'] = end_time
                 job_info['runtime'] = calc_runtime('COMPLETED', {}, submit_time,end_time) #pylint: disable=E0606
                 return 'COMPLETED', job_info
+
+            job_info['runtime'] = calc_runtime('FAILED', {}, submit_time,end_time)
             return 'FAILED', job_info
         # If no returncode file yet, check if process still exists
         try:
             os.killpg(job_id, 0)
+            job_info['runtime'] = calc_runtime('RUNNING', {}, submit_time)
             return 'RUNNING', job_info
         except ProcessLookupError:
             # Process died without writing returncode - unexpected failure

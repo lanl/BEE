@@ -80,9 +80,7 @@ def format_runtime(runtime):
     return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
 def calc_runtime(job_state,job_info,start_time = None, end_time = None):
-    """Calculate the runtime of a task when using slurmrestd."""
-    log.info(f"Start time should NOT be none: {start_time}")
-    log.info(f"End time should be NONE the first time: {end_time}")
+    """Calculate the runtime of a task when using slurmrestd or simple scheduler."""
     if start_time is None and job_info:
         start_time = job_info['start_time']['number']
 
