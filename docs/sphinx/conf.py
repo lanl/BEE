@@ -28,6 +28,7 @@ author = 'BEE Development Team'
 version = importlib.metadata.version("hpc-beeflow")
 
 html_logo = "images/logos/BEEGrey.jpg"
+html_context = {'bee_logo': os.path.basename(html_logo)}
 # -- General configuration ---------------------------------------------------
 
 # Add any Sphinx extension module names here, as strings. They can be

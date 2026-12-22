@@ -1,0 +1,17 @@
+{% extends "!layout.html" %}
+
+{% block sidebartitle %}
+  <a href="{{ pathto(root_doc) }}" class="icon icon-home">
+    {{ project }}
+    {% if logo or logo_url %}
+      {% set image_url = logo_url|default(pathto('_static/' + (logo or ''), 1)) %}
+      <img src="{{ image_url }}" class="logo" alt="{{ _('Logo') }}"/>
+    {% endif %}
+  </a>
+
+  <div class="version">
+    {{ version }}
+  </div>
+
+  {% include "searchbox.html" %}
+{% endblock %}
