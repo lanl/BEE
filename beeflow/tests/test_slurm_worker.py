@@ -209,7 +209,7 @@ def test_write_submit_failure_creates_record(tmp_path):
                                       "sbatch: error: invalid partition specified")
 
     contents = stderr_path.read_text(encoding="utf-8")
-    assert "Slurm job submission failed" in contents
+    assert "Job submission failed" in contents
     assert "invalid partition specified" in contents
 
 
