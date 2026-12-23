@@ -2,7 +2,9 @@ Developer's Guide
 #################
 
 Requirement: Python version 3.11 to 3.15
-------------------------------------------
+------------------------------------------------------------
+
+Note: Building the BEE documentation requires Python 3.13 or newer.
 
 Installation Using a Python Environment 
 --------------------------------------- 
@@ -132,6 +134,16 @@ Check the Validity of pyproject.toml
 
 `poetry check`
 
+
+Build and Check Documentation Locally
+-----------------------------------------------------
+
+From the top level of the BEE repository, run::
+
+    poetry run make -C docs/sphinx html
+
+Open ``docs/sphinx/_build/html/index.html`` in a web browser,
+to view the generated documentation,
 
 Publish the Package to a Remote Repository
 -----------------------------------------------------

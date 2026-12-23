@@ -1,0 +1,15 @@
+{% extends "!layout.html" %}
+
+{% block sidebartitle %}
+  <a href="{{ pathto(root_doc) }}" class="icon icon-home">
+    {{ project }}
+    <img src="{{ pathto('_static/' + bee_logo, 1) }}"
+         class="logo" alt="{{ _('Logo') }}"/>
+  </a>
+
+  <div class="version">
+    {{ version }}
+  </div>
+
+  {% include "searchbox.html" %}
+{% endblock %}
